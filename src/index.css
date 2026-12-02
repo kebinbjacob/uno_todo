@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 340 25% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 340 25% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 340 25% 11%;
+    --primary: 346 95% 77%; /* #FC8EAD */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 343 65% 95%; /* #FCE5EC */
+    --secondary-foreground: 341 68% 44%; /* #BD2454 */
+    --muted: 343 50% 97%;
+    --muted-foreground: 340 10% 41%;
+    --accent: 341 68% 44%; /* #BD2454 */
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 342 55% 91%;
+    --input: 342 55% 91%;
+    --ring: 346 95% 77%;
+    --radius: 1rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+}
+
+/* Custom luxury and boutique utility styles */
+.gradient-flamingo {
+  background: linear-gradient(135deg, #FC8EAD 0%, #F57297 50%, #BD2454 100%);
+}
+
+.gradient-flamingo-soft {
+  background: linear-gradient(135deg, #FFF0F4 0%, #FCE5EC 50%, #FDE2EA 100%);
+}
+
+.gradient-rose-gold {
+  background: linear-gradient(135deg, #FFFBFB 0%, #FDE8EE 50%, #FCE5EC 100%);
+}
+
+.boutique-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(252, 142, 173, 0.25);
+}
+
+.boutique-card-hover {
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.boutique-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 35px -10px rgba(252, 142, 173, 0.35), 0 10px 15px -5px rgba(189, 36, 84, 0.15);
+}
