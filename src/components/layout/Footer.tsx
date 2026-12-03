@@ -216,7 +216,21 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-flamingo-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-boutique-muted">
-          <p>© {new Date().getFullYear()} UNO TODO. All rights reserved. Estd {BRAND_IDENTITY.estd}.</p>
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+            <p>© {new Date().getFullYear()} UNO TODO. All rights reserved. Estd {BRAND_IDENTITY.estd}.</p>
+            <span className="hidden sm:inline text-flamingo-300">|</span>
+            <p>
+              Developed by{' '}
+              <a
+                href="https://www.appmatixsolutions.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-rose-accent hover:underline"
+              >
+                Appmatix Solutions
+              </a>
+            </p>
+          </div>
           <div className="flex items-center gap-6">
             <Link to="/track-order" className="hover:text-rose-accent">
               Track Order
