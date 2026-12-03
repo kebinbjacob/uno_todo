@@ -205,7 +205,7 @@ export const CheckoutPage: React.FC = () => {
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             {placedOrder.payment_method === 'whatsapp' && (
               <a
-                href={`https://wa.me/${settings?.whatsapp_number || ''}?text=${whatsappText}`}
+                href={`https://wa.me/${settings?.whatsapp_number?.replace(/\D/g, '') || '918111912582'}?text=${whatsappText}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >

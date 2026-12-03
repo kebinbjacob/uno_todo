@@ -94,7 +94,7 @@ export const ContactSupportPage: React.FC = () => {
             </a>
 
             <a
-              href={`https://wa.me/?text=${encodeURIComponent('Hello UNO TODO, I need assistance with my order.')}`}
+              href={`https://wa.me/918111912582?text=${encodeURIComponent('Hello UNO TODO, I need assistance with my order.')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs hover:bg-emerald-100 transition-colors"

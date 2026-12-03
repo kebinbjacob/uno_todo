@@ -225,7 +225,7 @@ const DEFAULT_SETTINGS: StoreSettings = {
   store_name: BRAND_IDENTITY.name,
   tagline: BRAND_IDENTITY.tagline,
   support_email: BRAND_IDENTITY.email,
-  whatsapp_number: '',
+  whatsapp_number: '+91 81119 12582',
   free_shipping_threshold: 999,
   standard_delivery_charge: 99,
   payment_methods: {

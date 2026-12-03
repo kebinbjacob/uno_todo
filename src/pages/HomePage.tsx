@@ -105,7 +105,7 @@ export const HomePage: React.FC = () => {
                   </Button>
                 </Link>
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(
+                  href={`https://wa.me/918111912582?text=${encodeURIComponent(
                     'Hello UNO TODO, I would like to chat with a gift stylist!'
                   )}`}
                   target="_blank"
@@ -370,7 +370,7 @@ export const HomePage: React.FC = () => {
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(
+                  href={`https://wa.me/918111912582?text=${encodeURIComponent(
                     'Hello UNO TODO, I need help picking a gift on a budget!'
                   )}`}
                   target="_blank"

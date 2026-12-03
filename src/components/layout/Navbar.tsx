@@ -212,7 +212,7 @@ export const Navbar: React.FC = () => {
           {/* Action Buttons */}
           <div className="flex items-center gap-2 sm:gap-3">
             <a
-              href={`https://wa.me/?text=${encodeURIComponent('Hello UNO TODO, I would like to inquire about a personalized order!')}`}
+              href={`https://wa.me/918111912582?text=${encodeURIComponent('Hello UNO TODO, I would like to inquire about a personalized order!')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition-colors"

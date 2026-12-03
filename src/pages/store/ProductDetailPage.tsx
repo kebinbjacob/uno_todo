@@ -423,7 +423,7 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(
+            href={`https://wa.me/918111912582?text=${encodeURIComponent(
               `Hello UNO TODO, I have a question about "${product.name}" (SKU: ${product.sku}).`
             )}`}
             target="_blank"
