@@ -64,3 +64,39 @@
   transform: translateY(-4px);
   box-shadow: 0 20px 35px -10px rgba(252, 142, 173, 0.35), 0 10px 15px -5px rgba(189, 36, 84, 0.15);
 }
+
+/* Admin Console Dark Mode */
+.admin-dark {
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+
+.admin-dark .bg-white {
+  background-color: #18181b !important;
+  color: #f4f4f5 !important;
+}
+
+.admin-dark .bg-boutique-surface {
+  background-color: #09090b !important;
+}
+
+.admin-dark .text-boutique-text {
+  color: #f4f4f5 !important;
+}
+
+.admin-dark .text-boutique-muted {
+  color: #a1a1aa !important;
+}
+
+.admin-dark .border-flamingo-100,
+.admin-dark .border-flamingo-200 {
+  border-color: #27272a !important;
+}
+
+.admin-dark input,
+.admin-dark select,
+.admin-dark textarea {
+  background-color: #27272a !important;
+  color: #f4f4f5 !important;
+  border-color: #3f3f46 !important;
+}

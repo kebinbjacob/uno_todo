@@ -15,6 +15,8 @@ import {
   Sliders,
   LogOut,
   BarChart3,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { BRAND_IDENTITY } from '@/types/brand';
 import { Badge } from '@/components/ui/badge';
@@ -26,7 +28,21 @@ export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.localStorage.getItem('uno_todo_admin_dark_mode') === 'true';
+  });
   const { user, signOut } = useAuthStore();
+
+  const toggleDarkMode = () => {
+    setIsDarkMode((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('uno_todo_admin_dark_mode', String(next));
+      }
+      return next;
+    });
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -52,7 +68,7 @@ export const AdminLayout: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-boutique-surface flex flex-col md:flex-row text-boutique-text">
+    <div className={`min-h-screen bg-boutique-surface flex flex-col md:flex-row text-boutique-text ${isDarkMode ? 'admin-dark' : ''}`}>
       {/* Mobile Top Header */}
       <div className="md:hidden flex items-center justify-between p-4 bg-white border-b border-flamingo-100">
         <div className="flex items-center gap-2">
@@ -63,13 +79,23 @@ export const AdminLayout: React.FC = () => {
           />
           <span className="font-serif font-bold text-lg text-boutique-text">Admin Panel</span>
         </div>
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="p-2 text-boutique-muted hover:text-rose-accent"
-          aria-label="Toggle Sidebar"
-        >
-          {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={toggleDarkMode}
+            className="p-2 text-boutique-muted hover:text-rose-accent"
+            aria-label="Toggle Admin Dark Mode"
+          >
+            {isDarkMode ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
+          <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="p-2 text-boutique-muted hover:text-rose-accent"
+            aria-label="Toggle Sidebar"
+          >
+            {isSidebarOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {/* Sidebar Navigation */}
@@ -172,6 +198,17 @@ export const AdminLayout: React.FC = () => {
             </p>
           </div>
           <div className="flex items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={toggleDarkMode}
+              className="gap-1.5 text-xs"
+              aria-label="Toggle Admin Dark Mode"
+            >
+              {isDarkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              {isDarkMode ? 'Light Mode' : 'Dark Mode'}
+            </Button>
             <Link to="/shop">
               <Button variant="outline" size="sm" className="gap-1.5 text-xs">
                 <ArrowLeft className="h-3.5 w-3.5" />
