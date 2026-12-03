@@ -137,6 +137,7 @@ export interface CatalogFilters {
   search?: string;
   customizableOnly?: boolean;
   inStockOnly?: boolean;
+  hamperEligibleOnly?: boolean;
   maxPrice?: number;
   sort?: CatalogSortOption;
 }

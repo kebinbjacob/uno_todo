@@ -7,6 +7,7 @@ import {
   Mail,
   Sparkles,
   MessageCircle,
+  User,
 } from 'lucide-react';
 import { InstagramIcon } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/sheet';
 import { useUIStore } from '@/stores/uiStore';
 import { useCartStore } from '@/stores/cartStore';
+import { useAuthStore } from '@/stores/authStore';
 import { useCategories } from '@/hooks/useCatalog';
 import { BRAND_IDENTITY } from '@/types/brand';
 
@@ -28,6 +30,7 @@ export const Navbar: React.FC = () => {
   const { toggleCart, isMobileMenuOpen, setIsMobileMenuOpen, searchQuery, setSearchQuery } =
     useUIStore();
   const totalCartItems = useCartStore((state) => state.getTotalItems());
+  const user = useAuthStore((state) => state.user);
   const { data: categories = [] } = useCategories(false);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -143,18 +146,25 @@ export const Navbar: React.FC = () => {
                       <Badge variant="accent" className="text-[10px]">Custom</Badge>
                     </Link>
                     <Link
-                      to="/design-system"
+                      to={user ? '/account' : '/login'}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="block px-3 py-2 text-xs text-boutique-muted hover:text-rose-accent"
+                      className="block px-3 py-2 text-xs font-semibold text-boutique-text hover:text-rose-accent"
                     >
-                      🎨 View Design System
+                      👤 {user ? `My Account (${user.fullName})` : 'Sign In / Register'}
                     </Link>
                     <Link
-                      to="/admin"
+                      to="/track-order"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="block px-3 py-2 text-xs text-boutique-muted hover:text-rose-accent"
                     >
-                      ⚙️ Admin Operations
+                      📦 Track Order
+                    </Link>
+                    <Link
+                      to="/contact"
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className="block px-3 py-2 text-xs text-boutique-muted hover:text-rose-accent"
+                    >
+                      💬 Order Help &amp; Support
                     </Link>
                   </div>
                 </div>
@@ -217,9 +227,16 @@ export const Navbar: React.FC = () => {
               </Button>
             </Link>
 
-            <Link to="/admin" className="hidden lg:inline-flex">
+            <Link to="/track-order" className="hidden lg:inline-flex">
               <Button variant="ghost" size="sm" className="text-xs text-boutique-muted hover:text-rose-accent">
-                Admin
+                Order Help
+              </Button>
+            </Link>
+
+            <Link to={user ? '/account' : '/login'} className="hidden sm:inline-flex">
+              <Button variant="ghost" size="sm" className="gap-1.5 text-xs font-semibold text-boutique-text hover:text-rose-accent">
+                <User className="h-3.5 w-3.5" />
+                <span>{user ? 'Account' : 'Sign In'}</span>
               </Button>
             </Link>
 

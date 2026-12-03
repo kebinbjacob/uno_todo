@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,6 +11,12 @@ import {
   Search,
   AlertTriangle,
   Sparkles,
+  Upload,
+  Loader2,
+  ArrowLeft,
+  ArrowRight,
+  Star,
+  X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -32,6 +38,7 @@ import {
   catalogKeys,
 } from '@/hooks/useCatalog';
 import { adminService } from '@/services/adminService';
+import { storageService } from '@/services/storageService';
 import { formatPrice } from '@/lib/utils';
 import { BRAND_IDENTITY } from '@/types/brand';
 import type { CatalogProduct, CustomizationField, ProductVariant } from '@/types/catalog';
@@ -58,6 +65,78 @@ const productSchema = z.object({
 
 type ProductFormValues = z.infer<typeof productSchema>;
 
+export function parseImagesCsv(csv?: string): string[] {
+  if (!csv) return [];
+
+  const segments = csv.split(',');
+  const result: string[] = [];
+  let current = '';
+
+  const startsNewUrl = (trimmedSegment: string, isBase64DataUri: boolean): boolean => {
+    if (/^(?:https?:\/\/|data:)/i.test(trimmedSegment)) {
+      return true;
+    }
+    if (!isBase64DataUri && /^(?:\/(?!9j\/)|\.\.?\/)/i.test(trimmedSegment)) {
+      return true;
+    }
+    if (
+      isBase64DataUri &&
+      /^(?:\/(?!9j\/)|\.\.?\/)[^\s]*\.[a-zA-Z0-9]{2,5}(?:[?#].*)?$/i.test(trimmedSegment)
+    ) {
+      return true;
+    }
+    return false;
+  };
+
+  for (let i = 0; i < segments.length; i += 1) {
+    const seg = segments[i];
+    const currentTrimmed = current.trim();
+    const segTrimmed = seg.trim();
+
+    if (!currentTrimmed) {
+      current = seg;
+      continue;
+    }
+
+    const isDataUri = /^data:/i.test(currentTrimmed);
+    if (!isDataUri) {
+      result.push(currentTrimmed);
+      current = seg;
+      continue;
+    }
+
+    // Inside a data: URI — the first comma separates metadata from payload
+    const firstCommaIdx = currentTrimmed.indexOf(',');
+    if (firstCommaIdx === -1) {
+      current = `${current},${seg}`;
+      continue;
+    }
+
+    const header = currentTrimmed.slice(0, firstCommaIdx);
+    const isBase64DataUri = /;base64$/i.test(header);
+
+    if (segTrimmed === '' && (isBase64DataUri || i === segments.length - 1)) {
+      result.push(currentTrimmed);
+      current = '';
+      continue;
+    }
+
+    if (startsNewUrl(segTrimmed, isBase64DataUri)) {
+      result.push(currentTrimmed);
+      current = seg;
+    } else {
+      current = `${current},${seg}`;
+    }
+  }
+
+  const finalTrimmed = current.trim();
+  if (finalTrimmed) {
+    result.push(finalTrimmed);
+  }
+
+  return result;
+}
+
 export const AdminProductsPage: React.FC = () => {
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -74,6 +153,21 @@ export const AdminProductsPage: React.FC = () => {
   const [editingProduct, setEditingProduct] = useState<CatalogProduct | null>(null);
   const [selectedTemplateKeys, setSelectedTemplateKeys] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImages, setIsUploadingImages] = useState(false);
+  const [productImages, setProductImages] = useState<string[]>([]);
+  const productImagesRef = useRef<string[]>([]);
+  const initialImagesRef = useRef<string[]>([]);
+  const sessionUploadedUrlsRef = useRef<string[]>([]);
+  const modalSessionIdRef = useRef(0);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      modalSessionIdRef.current += 1;
+    };
+  }, []);
 
   const {
     register,
@@ -105,6 +199,14 @@ export const AdminProductsPage: React.FC = () => {
     },
   });
 
+  const currentCategoryId = watch('category_id');
+
+  useEffect(() => {
+    if (isModalOpen && !editingProduct && !currentCategoryId && categories.length > 0) {
+      setValue('category_id', categories[0].id);
+    }
+  }, [isModalOpen, editingProduct, currentCategoryId, categories, setValue]);
+
   const filteredProducts = products.filter((p) => {
     if (categoryFilter !== 'all' && p.category_id !== categoryFilter) return false;
     if (lowStockOnly && p.stock_quantity > p.low_stock_threshold) return false;
@@ -127,9 +229,28 @@ export const AdminProductsPage: React.FC = () => {
     await queryClient.invalidateQueries({ queryKey: catalogKeys.all });
   };
 
+  const syncImages = (next: string[]) => {
+    productImagesRef.current = next;
+    setProductImages(next);
+    setValue('images_csv', next.join(', '), { shouldDirty: true });
+  };
+
+  const cleanupOrphanedUploads = async (urlsToDelete: string[]) => {
+    if (urlsToDelete.length === 0) return;
+    await Promise.allSettled(
+      urlsToDelete.map((u) => storageService.deleteProductAssetIfOwned(u))
+    );
+  };
+
   const openCreateModal = () => {
+    modalSessionIdRef.current += 1;
+    setIsUploadingImages(false);
     setEditingProduct(null);
     setSelectedTemplateKeys([]);
+    productImagesRef.current = [];
+    initialImagesRef.current = [];
+    sessionUploadedUrlsRef.current = [];
+    setProductImages([]);
     reset({
       name: '',
       slug: '',
@@ -153,10 +274,17 @@ export const AdminProductsPage: React.FC = () => {
   };
 
   const openEditModal = (product: CatalogProduct) => {
+    modalSessionIdRef.current += 1;
+    setIsUploadingImages(false);
     setEditingProduct(product);
     setSelectedTemplateKeys(
       product.customization_fields.map((f) => f.field_key)
     );
+    const existingImages = product.images || [];
+    productImagesRef.current = existingImages;
+    initialImagesRef.current = existingImages;
+    sessionUploadedUrlsRef.current = [];
+    setProductImages(existingImages);
     reset({
       name: product.name,
       slug: product.slug,
@@ -167,7 +295,7 @@ export const AdminProductsPage: React.FC = () => {
       stock_quantity: product.stock_quantity,
       low_stock_threshold: product.low_stock_threshold,
       description: product.description,
-      images_csv: product.images.join(', '),
+      images_csv: existingImages.join(', '),
       variants_csv: product.variants
         .map((v) => (v.price_delta ? `${v.label}:${v.price_delta}` : v.label))
         .join(', '),
@@ -179,6 +307,104 @@ export const AdminProductsPage: React.FC = () => {
       is_hamper_eligible: product.is_hamper_eligible,
     });
     setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    modalSessionIdRef.current += 1;
+    setIsUploadingImages(false);
+    const unsaved = sessionUploadedUrlsRef.current.filter(
+      (u) => !initialImagesRef.current.includes(u)
+    );
+    if (unsaved.length > 0) {
+      void cleanupOrphanedUploads(unsaved);
+    }
+    sessionUploadedUrlsRef.current = [];
+    setIsModalOpen(false);
+  };
+
+  const handleProductImagesUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    const uploadSessionId = modalSessionIdRef.current;
+    setIsUploadingImages(true);
+    const uploadedUrls: string[] = [];
+    const failedMessages: string[] = [];
+
+    try {
+      for (const file of files) {
+        if (uploadSessionId !== modalSessionIdRef.current || !isMountedRef.current) {
+          break;
+        }
+        try {
+          const uploaded = await storageService.uploadProductAsset(file, 'products');
+          if (uploadSessionId !== modalSessionIdRef.current || !isMountedRef.current) {
+            void storageService.deleteProductAssetIfOwned(uploaded.publicUrl).catch(() => {});
+            break;
+          }
+          uploadedUrls.push(uploaded.publicUrl);
+        } catch (err) {
+          if (uploadSessionId !== modalSessionIdRef.current || !isMountedRef.current) {
+            break;
+          }
+          failedMessages.push(
+            err instanceof Error ? err.message : `Failed to upload ${file.name}`
+          );
+        }
+      }
+
+      if (uploadSessionId !== modalSessionIdRef.current || !isMountedRef.current) {
+        if (uploadedUrls.length > 0) {
+          void cleanupOrphanedUploads(uploadedUrls);
+        }
+        return;
+      }
+
+      if (uploadedUrls.length > 0) {
+        const next = [...productImagesRef.current, ...uploadedUrls];
+        sessionUploadedUrlsRef.current = [
+          ...sessionUploadedUrlsRef.current,
+          ...uploadedUrls,
+        ];
+        syncImages(next);
+      }
+
+      if (failedMessages.length > 0) {
+        toast({
+          title: 'Image Upload Failed',
+          description: failedMessages[0],
+          variant: 'destructive',
+        });
+      }
+    } finally {
+      if (isMountedRef.current && uploadSessionId === modalSessionIdRef.current) {
+        setIsUploadingImages(false);
+      }
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveImage = (index: number) => {
+    syncImages(productImages.filter((_, i) => i !== index));
+  };
+
+  const handleMoveImage = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= productImages.length) return;
+    const next = [...productImages];
+    const [moved] = next.splice(index, 1);
+    next.splice(target, 0, moved);
+    syncImages(next);
+  };
+
+  const handleSetPrimaryImage = (index: number) => {
+    if (index <= 0 || index >= productImages.length) return;
+    const next = [...productImages];
+    const [selected] = next.splice(index, 1);
+    next.unshift(selected);
+    syncImages(next);
   };
 
   const handleNameAutoSlug = (val: string) => {
@@ -204,12 +430,10 @@ export const AdminProductsPage: React.FC = () => {
   const onSubmit = async (values: ProductFormValues) => {
     setIsSaving(true);
     try {
-      const images = values.images_csv
-        ? values.images_csv
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean)
-        : [];
+      const images =
+        productImagesRef.current.length > 0
+          ? productImagesRef.current
+          : parseImagesCsv(values.images_csv);
 
       const variants: ProductVariant[] = values.variants_csv
         ? values.variants_csv
@@ -272,6 +496,17 @@ export const AdminProductsPage: React.FC = () => {
         customization_fields: attachedFields,
         is_hamper_eligible: values.is_hamper_eligible,
       });
+
+      const removedOrphaned = Array.from(
+        new Set([...initialImagesRef.current, ...sessionUploadedUrlsRef.current])
+      ).filter((u) => !images.includes(u));
+
+      if (removedOrphaned.length > 0) {
+        void cleanupOrphanedUploads(removedOrphaned);
+      }
+
+      sessionUploadedUrlsRef.current = [];
+      initialImagesRef.current = images;
 
       await invalidateAll();
       toast({
@@ -513,7 +748,13 @@ export const AdminProductsPage: React.FC = () => {
       )}
 
       {/* Product Create / Edit Modal */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!open) handleCloseModal();
+          else setIsModalOpen(true);
+        }}
+      >
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -593,17 +834,139 @@ export const AdminProductsPage: React.FC = () => {
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-xs font-semibold">Image URLs (comma separated)</label>
-                <Input
-                  {...register('images_csv')}
-                  placeholder="https://..., https://..."
-                />
+            {/* Product Multi-Image Upload + Reorderable Thumbnails + URL Fallback */}
+            <div className="space-y-3 rounded-2xl border border-flamingo-100 bg-flamingo-50/40 p-4">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-boutique-text">
+                  Product Images
+                </label>
+                <span className="text-[10px] text-boutique-muted">
+                  JPEG, PNG, or WebP (max 5 MB each) • First image is Primary
+                </span>
               </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold">Badge Label (optional)</label>
-                <Input {...register('badge')} placeholder="Artisan Made, New Arrival..." />
+
+              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-flamingo-300 bg-white px-4 py-4 text-center cursor-pointer hover:bg-flamingo-50/50 transition-colors">
+                {isUploadingImages ? (
+                  <span className="flex items-center gap-2 text-xs font-semibold text-rose-accent">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Uploading product images...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2 text-xs font-semibold text-boutique-text">
+                    <Upload className="h-4 w-4 text-rose-accent" />
+                    Upload Product Images (multi-select supported)
+                  </span>
+                )}
+                <input
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Upload Product Images"
+                  disabled={isUploadingImages || isSaving}
+                  onChange={(e) => void handleProductImagesUpload(e)}
+                  className="sr-only"
+                />
+              </label>
+
+              {productImages.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {productImages.map((imgUrl, idx) => (
+                    <div
+                      key={`${idx}-${imgUrl.slice(0, 32)}`}
+                      className="rounded-2xl border border-flamingo-200 bg-white p-2 space-y-2"
+                    >
+                      <div className="relative aspect-square rounded-xl overflow-hidden bg-flamingo-50">
+                        <img
+                          src={imgUrl}
+                          alt={`Product preview ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        {idx === 0 && (
+                          <Badge
+                            variant="primary"
+                            className="absolute top-1.5 left-1.5 text-[10px] py-0 px-1.5"
+                          >
+                            Primary
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="flex items-center gap-0.5">
+                          {idx > 0 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleSetPrimaryImage(idx)}
+                              title="Set Primary"
+                              aria-label={`Set image ${idx + 1} as primary`}
+                              className="h-7 px-1.5 text-[10px]"
+                            >
+                              <Star className="h-3 w-3 text-rose-accent" />
+                            </Button>
+                          )}
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={idx === 0}
+                            onClick={() => handleMoveImage(idx, -1)}
+                            title="Move Left"
+                            aria-label={`Move image ${idx + 1} left`}
+                            className="h-7 px-1.5"
+                          >
+                            <ArrowLeft className="h-3 w-3" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            disabled={idx === productImages.length - 1}
+                            onClick={() => handleMoveImage(idx, 1)}
+                            title="Move Right"
+                            aria-label={`Move image ${idx + 1} right`}
+                            className="h-7 px-1.5"
+                          >
+                            <ArrowRight className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleRemoveImage(idx)}
+                          title="Remove Image"
+                          aria-label={`Remove image ${idx + 1}`}
+                          className="h-7 px-1.5 text-rose-accent hover:bg-rose-50"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">
+                    Image URLs (comma separated fallback)
+                  </label>
+                  <Input
+                    {...register('images_csv', {
+                      onChange: (e) => {
+                        const parsed = parseImagesCsv(e.target.value);
+                        productImagesRef.current = parsed;
+                        setProductImages(parsed);
+                      },
+                    })}
+                    placeholder="https://..., https://..."
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold">Badge Label (optional)</label>
+                  <Input {...register('badge')} placeholder="Artisan Made, New Arrival..." />
+                </div>
               </div>
             </div>
 
@@ -681,12 +1044,23 @@ export const AdminProductsPage: React.FC = () => {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setIsModalOpen(false)}
+                onClick={handleCloseModal}
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="luxury" size="sm" disabled={isSaving}>
-                {isSaving ? 'Saving...' : editingProduct ? 'Update Product' : 'Create Product'}
+              <Button
+                type="submit"
+                variant="luxury"
+                size="sm"
+                disabled={isSaving || isUploadingImages}
+              >
+                {isUploadingImages
+                  ? 'Uploading Images...'
+                  : isSaving
+                  ? 'Saving...'
+                  : editingProduct
+                  ? 'Update Product'
+                  : 'Create Product'}
               </Button>
             </DialogFooter>
           </form>

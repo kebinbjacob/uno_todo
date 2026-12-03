@@ -10,6 +10,7 @@ import {
   Sparkles,
   Truck,
   Image as ImageIcon,
+  Gift,
 } from 'lucide-react';
 import {
   Sheet,
@@ -19,9 +20,11 @@ import {
   SheetFooter,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useUIStore } from '@/stores/uiStore';
 import { useCartStore } from '@/stores/cartStore';
 import { useStoreSettings } from '@/hooks/useCatalog';
+import { useHamperAddons } from '@/hooks/useHampers';
 import { calculateDeliveryCharge } from '@/lib/pricing';
 import { formatPrice } from '@/lib/utils';
 
@@ -31,6 +34,12 @@ export const CartDrawer: React.FC = () => {
   const { items, updateQuantity, removeItem, getSubtotal, getTotalItems } =
     useCartStore();
   const { data: settings } = useStoreSettings();
+  const { data: allAddons = [] } = useHamperAddons(true);
+
+  const addonNameMap = React.useMemo(
+    () => new Map(allAddons.map((addon) => [addon.id, addon.name])),
+    [allAddons]
+  );
 
   const totalItems = getTotalItems();
   const subtotal = getSubtotal();
@@ -140,11 +149,66 @@ export const CartDrawer: React.FC = () => {
                     {formatPrice(item.price)}
                   </p>
 
-                  {item.customization?.textEngraving && (
-                    <div className="p-1.5 rounded-lg bg-flamingo-50 border border-flamingo-100 text-[10px] text-boutique-muted">
-                      <span className="font-semibold text-rose-accent">Custom: </span>
-                      {item.customization.textEngraving}
+                  {item.isHamper && item.hamperConfig ? (
+                    <div className="bg-flamingo-50/70 border border-flamingo-200 rounded-xl p-2.5 space-y-1.5 text-[11px]">
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge variant="default" className="text-[9px] py-0 px-1.5 gap-1">
+                          <Gift className="h-2.5 w-2.5" />
+                          Bespoke Hamper
+                        </Badge>
+                        <span className="text-[10px] font-medium text-boutique-muted truncate">
+                          Box: {item.hamperConfig.boxName}
+                        </span>
+                      </div>
+
+                      {item.hamperConfig.fillerItems.length > 0 && (
+                        <div className="space-y-0.5">
+                          <span className="text-[10px] font-semibold text-rose-accent block">
+                            Packed Gifts (
+                            {item.hamperConfig.fillerItems.reduce(
+                              (sum, f) => sum + f.quantity,
+                              0
+                            )}
+                            ):
+                          </span>
+                          <ul className="space-y-0.5 text-[10px] text-boutique-text">
+                            {item.hamperConfig.fillerItems.map((filler, idx) => (
+                              <li key={`${filler.productId}-${filler.variantId || 'std'}-${idx}`}>
+                                {filler.quantity}× {filler.name}
+                                {filler.variantLabel ? ` (${filler.variantLabel})` : ''}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {item.hamperConfig.addonIds.length > 0 && (
+                        <div className="text-[10px] text-boutique-muted">
+                          <span className="font-semibold text-rose-accent">Add-ons: </span>
+                          {(item.hamperConfig.addonNames &&
+                          item.hamperConfig.addonNames.length ===
+                            item.hamperConfig.addonIds.length
+                            ? item.hamperConfig.addonNames
+                            : item.hamperConfig.addonIds.map(
+                                (id) => addonNameMap.get(id) || 'Boutique Add-on'
+                              )
+                          ).join(', ')}
+                        </div>
+                      )}
+
+                      {item.hamperConfig.greetingNote && (
+                        <p className="text-[10px] font-serif italic text-boutique-text border-t border-flamingo-200/70 pt-1">
+                          Card Note: &ldquo;{item.hamperConfig.greetingNote}&rdquo;
+                        </p>
+                      )}
                     </div>
+                  ) : (
+                    item.customization?.textEngraving && (
+                      <div className="p-1.5 rounded-lg bg-flamingo-50 border border-flamingo-100 text-[10px] text-boutique-muted">
+                        <span className="font-semibold text-rose-accent">Custom: </span>
+                        {item.customization.textEngraving}
+                      </div>
+                    )
                   )}
 
                   {item.customization?.uploadedPhotoPath && (

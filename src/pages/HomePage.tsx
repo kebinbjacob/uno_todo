@@ -1,17 +1,14 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   Sparkles,
   Gift,
-  Heart,
   Palette,
   ShieldCheck,
   Truck,
   ArrowRight,
-  Flame,
   Droplet,
   Scissors,
-  Printer,
   CheckCircle2,
   Clock,
   MessageCircle,
@@ -25,31 +22,52 @@ import { ProductCard } from '@/components/store/ProductCard';
 import { HamperPreviewWidget } from '@/components/store/HamperPreviewWidget';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
 
+const CATEGORY_PILLARS = [
+  {
+    title: 'Clothing & Embroidery',
+    headline: 'Wearable Stories & Stitched Details',
+    description:
+      'Custom-printed tees, everyday essentials for men, women, and kids, and intricate embroidery made to stand out.',
+    cta: 'Explore Apparel & Embroidery',
+    to: '/category/embroidery-collections',
+    icon: Scissors,
+  },
+  {
+    title: 'Portraits & Wall Art',
+    headline: 'Art That Holds a Memory',
+    description:
+      'Custom portraits, mini keepsakes, mural pieces, and personalized frames—with draft approval so your likeness feels just right.',
+    cta: 'Commission a Portrait',
+    to: '/category/customized-portraits',
+    icon: Palette,
+  },
+  {
+    title: 'Perfumes, Attars & Soy Candles',
+    headline: 'Mood, Memory & Warmth in Every Note',
+    description:
+      'Rich attars, signature perfumes, and clean-burning soy wax candles designed for calm evenings and thoughtful gifting.',
+    cta: 'Shop Scents & Candles',
+    to: '/category/perfumes',
+    icon: Droplet,
+  },
+  {
+    title: 'Hampers & Pipeline Crafts',
+    headline: 'Curated Gift Boxes & Bold Industrial Decor',
+    description:
+      'Ready-to-gift hampers alongside rustic pipeline crafts for spaces that crave character.',
+    cta: 'Browse Hampers & Decor',
+    to: '/category/gifts-and-hampers',
+    icon: Gift,
+  },
+];
+
 export const HomePage: React.FC = () => {
-  const [selectedCategoryTab, setSelectedCategoryTab] = useState<string>('all');
   const { data: categories = [] } = useCategories(false);
   const { data: allProducts = [] } = useProducts({ sort: 'featured' }, false);
   const { data: banners = [] } = useBanners(false);
 
   const featuredProducts = allProducts.slice(0, 8);
   const activeBanner = banners[0];
-
-  const filteredCategories = categories.filter((cat) => {
-    if (selectedCategoryTab === 'all') return true;
-    if (selectedCategoryTab === 'apparel') {
-      return cat.slug.includes('cloth') || cat.slug.includes('printed') || cat.slug.includes('embroidery');
-    }
-    if (selectedCategoryTab === 'art') {
-      return cat.slug.includes('portrait') || cat.slug.includes('mural') || cat.slug.includes('frame');
-    }
-    if (selectedCategoryTab === 'fragrance') {
-      return cat.slug.includes('perfume') || cat.slug.includes('attar') || cat.slug.includes('candle');
-    }
-    if (selectedCategoryTab === 'gifts') {
-      return cat.slug.includes('hamper') || cat.slug.includes('gift') || cat.slug.includes('craft');
-    }
-    return true;
-  });
 
   return (
     <div className="space-y-16 sm:space-y-24 pb-24 overflow-hidden">
@@ -66,47 +84,52 @@ export const HomePage: React.FC = () => {
                 <span>{BRAND_IDENTITY.secondaryTagline} • Estd {BRAND_IDENTITY.estd}</span>
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-boutique-text leading-[1.12]">
-                Everything You Love, <br />
-                <span className="text-transparent bg-clip-text gradient-flamingo">
-                  All in One Place!
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] font-bold tracking-tight text-boutique-text leading-[1.15]">
+                Gifts That Feel Made for Them—
+                <span className="bg-gradient-to-r from-flamingo-400 via-flamingo-500 to-rose-accent bg-clip-text text-transparent block mt-1">
+                  Not Pulled Off a Shelf.
                 </span>
               </h1>
 
               <p className="text-sm sm:text-base text-boutique-muted leading-relaxed max-w-xl mx-auto lg:mx-0">
-                A premier boutique destination for handcrafted fashion, customized portraits,
-                pure botanical fragrances, and bespoke gift hampers designed especially for your loved ones.
+                From hand-drawn portraits and custom embroidery to wax-sealed hampers and
+                small-batch fragrances—crafted in India and tailored before we ship.
               </p>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
-                <a href="#hamper-builder">
+                <Link to="/hamper-builder">
                   <Button variant="luxury" size="lg" className="gap-2.5 text-sm font-semibold shadow-boutique">
                     <Gift className="h-4 w-4" />
-                    Build Your Own Hamper
-                  </Button>
-                </a>
-                <Link to="/shop">
-                  <Button variant="outline" size="lg" className="text-sm font-semibold">
-                    Explore Full Catalog
+                    Build Your Custom Hamper
                   </Button>
                 </Link>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    'Hello UNO TODO, I would like to chat with a gift stylist!'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Button variant="outline" size="lg" className="gap-2 text-sm font-semibold">
+                    <MessageCircle className="h-4 w-4" />
+                    Chat With a Gift Stylist
+                  </Button>
+                </a>
               </div>
 
               {/* Trust & Craft Indicators */}
               <div className="pt-6 grid grid-cols-3 gap-3 sm:gap-6 border-t border-flamingo-100 max-w-lg mx-auto lg:mx-0 text-left">
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-1 text-rose-accent font-serif font-bold text-lg">
-                    <span>100%</span>
-                  </div>
-                  <p className="text-[11px] text-boutique-muted font-medium">Bespoke Artisan Finish</p>
+                  <div className="font-serif font-bold text-lg text-rose-accent">100%</div>
+                  <p className="text-[11px] text-boutique-muted font-medium">Human Quality Check</p>
                 </div>
 
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-1 text-rose-accent font-serif font-bold text-lg">
-                    <span>{categories.length}</span>
+                  <div className="font-serif font-bold text-lg text-rose-accent">
+                    {categories.length}
                   </div>
-                  <p className="text-[11px] text-boutique-muted font-medium">Boutique Categories</p>
+                  <p className="text-[11px] text-boutique-muted font-medium">Curated Categories</p>
                 </div>
 
                 <div className="space-y-0.5">
@@ -114,7 +137,7 @@ export const HomePage: React.FC = () => {
                     <ShieldCheck className="h-4 w-4" />
                     <span>Verified</span>
                   </div>
-                  <p className="text-[11px] text-boutique-muted font-medium">Manual Payment Check</p>
+                  <p className="text-[11px] text-boutique-muted font-medium">UPI, Bank, COD & WA</p>
                 </div>
               </div>
             </div>
@@ -128,7 +151,7 @@ export const HomePage: React.FC = () => {
                   </div>
                   <div className="text-left">
                     <p className="text-xs font-bold text-boutique-text">Artisan Made</p>
-                    <p className="text-[10px] text-rose-accent">Custom Craftsmanship</p>
+                    <p className="text-[10px] text-rose-accent">Draft Preview Before Dispatch</p>
                   </div>
                 </div>
 
@@ -155,7 +178,7 @@ export const HomePage: React.FC = () => {
 
                   <div className="pt-2 flex items-center justify-center gap-2">
                     <Badge variant="default" className="text-xs py-1">
-                      Flamingo Collection
+                      Handcrafted Keepsakes
                     </Badge>
                     <Badge variant="gold" className="text-xs py-1">
                       Estd {BRAND_IDENTITY.estd}
@@ -168,7 +191,7 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* Dynamic Promotional Banner */}
+      {/* Dynamic Promotional Banner (only shown when configured in Admin) */}
       {activeBanner && (
         <section className="container mx-auto px-4">
           <div className="rounded-3xl gradient-flamingo p-6 sm:p-8 text-white shadow-boutique flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -192,122 +215,145 @@ export const HomePage: React.FC = () => {
         </section>
       )}
 
-      {/* 2. Flagship Boutique Products Showcase */}
-      <section id="featured-catalog" className="container mx-auto px-4">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-4 border-b border-flamingo-100">
-          <div>
-            <Badge variant="primary" className="mb-2">
-              Curated Creations
-            </Badge>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-boutique-text">
-              Flagship Boutique Creations
-            </h2>
-            <p className="text-xs sm:text-sm text-boutique-muted mt-1">
-              Hand-stitched apparel, fine custom portraits, botanical fragrances, and engraved keepsakes.
-            </p>
-          </div>
-
-          <Link
-            to="/shop"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-accent hover:underline"
-          >
-            View All Creations & Search
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+      {/* 2. Gifting Moods — 4 Category Pillars */}
+      <section className="container mx-auto px-4">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <Badge variant="default">Shop by Gifting Mood</Badge>
+          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-boutique-text">
+            Four Ways to Make Someone&apos;s Day
+          </h2>
+          <p className="text-xs sm:text-sm text-boutique-muted">
+            Self-select by occasion—from wearable embroidered stories to hand-painted memories and small-batch scents.
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {CATEGORY_PILLARS.map((pillar) => {
+            const Icon = pillar.icon;
+            return (
+              <Card
+                key={pillar.title}
+                boutiqueHover
+                className="p-6 sm:p-8 border-flamingo-100 flex flex-col justify-between space-y-5"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="h-11 w-11 rounded-2xl bg-flamingo-50 flex items-center justify-center text-rose-accent">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-rose-accent">
+                      {pillar.title}
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-2xl font-bold text-boutique-text">
+                    {pillar.headline}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-boutique-muted leading-relaxed">
+                    {pillar.description}
+                  </p>
+                </div>
+
+                <div>
+                  <Link to={pillar.to}>
+                    <Button variant="secondary" size="sm" className="gap-1.5 font-semibold">
+                      {pillar.cta}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Button>
+                  </Link>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
-      {/* 3. Interactive "Build Your Own Hamper" Experience */}
+      {/* 3. Flagship Boutique Products Showcase */}
+      {featuredProducts.length > 0 && (
+        <section id="featured-catalog" className="container mx-auto px-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-4 border-b border-flamingo-100">
+            <div>
+              <Badge variant="primary" className="mb-2">
+                Curated Creations
+              </Badge>
+              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-boutique-text">
+                Flagship Boutique Creations
+              </h2>
+              <p className="text-xs sm:text-sm text-boutique-muted mt-1">
+                Hand-stitched apparel, fine custom portraits, botanical fragrances, and engraved keepsakes.
+              </p>
+            </div>
+
+            <Link
+              to="/shop"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-accent hover:underline"
+            >
+              View All Creations &amp; Search
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {featuredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 4. Interactive "Build Your Own Hamper" Experience */}
       <section id="hamper-builder" className="container mx-auto px-4 scroll-mt-24">
         <HamperPreviewWidget />
       </section>
 
-      {/* 4. Dynamic Categories Showcase */}
+      {/* 5. Trust, Custom Approvals & Payment Clarity */}
       <section className="container mx-auto px-4">
-        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-          <Badge variant="default">Dynamic Brand Catalog</Badge>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-boutique-text">
-            Explore Our {categories.length} Collections
-          </h2>
-          <p className="text-xs sm:text-sm text-boutique-muted">
-            Carefully categorized for seamless gifting, fashion styling, and home aesthetics.
-          </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <Card className="lg:col-span-7 p-6 sm:p-8 border-flamingo-200 bg-flamingo-50/40 space-y-3">
+            <div className="flex items-center gap-2 text-rose-accent">
+              <ShieldCheck className="h-5 w-5" />
+              <span className="text-xs font-bold uppercase tracking-wider">
+                Human Quality Control
+              </span>
+            </div>
+            <h3 className="font-serif text-2xl font-bold text-boutique-text">
+              Personal Verification on Every Custom Order
+            </h3>
+            <p className="text-xs sm:text-sm text-boutique-muted leading-relaxed">
+              No automated guesswork on custom orders. Our team confirms your personalization
+              details, shares portrait previews where applicable, and verifies UPI, bank transfer,
+              COD, or WhatsApp orders personally.
+            </p>
+          </Card>
 
-          <div className="flex flex-wrap justify-center gap-2 pt-4">
-            {[
-              { id: 'all', label: `All Collections (${categories.length})` },
-              { id: 'apparel', label: 'Clothing & Embroidery' },
-              { id: 'art', label: 'Portraits & Wall Art' },
-              { id: 'fragrance', label: 'Perfumes & Candles' },
-              { id: 'gifts', label: 'Hampers & Crafts' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSelectedCategoryTab(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
-                  selectedCategoryTab === tab.id
-                    ? 'bg-rose-accent text-white shadow-soft'
-                    : 'bg-flamingo-50 text-boutique-muted hover:bg-flamingo-100 hover:text-rose-accent'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6">
-          {filteredCategories.map((category) => (
-            <Link
-              key={category.id}
-              to={`/category/${category.slug}`}
-              className="group"
-            >
-              <Card boutiqueHover className="h-full flex flex-col justify-between p-5 border-flamingo-100 hover:border-flamingo-300 transition-all">
-                <div className="space-y-3">
-                  <div className="h-11 w-11 rounded-2xl bg-flamingo-50 flex items-center justify-center text-rose-accent group-hover:bg-flamingo-400 group-hover:text-white transition-colors">
-                    {category.slug.includes('cloth') ? (
-                      <Scissors className="h-5 w-5" />
-                    ) : category.slug.includes('printed') ? (
-                      <Printer className="h-5 w-5" />
-                    ) : category.slug.includes('portrait') || category.slug.includes('artwork') ? (
-                      <Palette className="h-5 w-5" />
-                    ) : category.slug.includes('perfume') || category.slug.includes('attar') ? (
-                      <Droplet className="h-5 w-5" />
-                    ) : category.slug.includes('candle') ? (
-                      <Flame className="h-5 w-5" />
-                    ) : (
-                      <Gift className="h-5 w-5" />
-                    )}
-                  </div>
-                  <div>
-                    <h3 className="font-serif text-sm sm:text-base font-semibold text-boutique-text group-hover:text-rose-accent transition-colors leading-snug">
-                      {category.name}
-                    </h3>
-                    <p className="text-[11px] text-boutique-muted line-clamp-2 mt-1 leading-relaxed">
-                      {category.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-4 flex items-center text-xs font-semibold text-rose-accent group-hover:translate-x-1 transition-transform">
-                  <span>Explore Collection</span>
-                  <ArrowRight className="h-3 w-3 ml-1" />
-                </div>
-              </Card>
-            </Link>
-          ))}
+          <Card className="lg:col-span-5 p-6 sm:p-8 border-flamingo-100 space-y-3 flex flex-col justify-between">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2 text-rose-accent">
+                <Clock className="h-5 w-5" />
+                <span className="text-xs font-bold uppercase tracking-wider">
+                  Fast-Track Ready-to-Ship
+                </span>
+              </div>
+              <h3 className="font-serif text-xl font-bold text-boutique-text">
+                Need Something Quickly?
+              </h3>
+              <p className="text-xs sm:text-sm text-boutique-muted leading-relaxed">
+                Ready-to-ship favorites like candles, attars, and standard apparel ship directly
+                without design back-and-forths.
+              </p>
+            </div>
+            <div>
+              <Link to="/shop">
+                <Button variant="outline" size="sm" className="gap-1.5">
+                  Shop Ready-to-Ship
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
+          </Card>
         </div>
       </section>
 
-      {/* 5. Gifting Concierge & WhatsApp Assistance Banner */}
+      {/* 6. Closing Concierge Banner */}
       <section className="container mx-auto px-4">
         <div className="rounded-3xl border border-flamingo-200 bg-gradient-to-r from-flamingo-50 via-white to-flamingo-100/50 p-8 sm:p-12 shadow-soft">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -316,105 +362,53 @@ export const HomePage: React.FC = () => {
                 <MessageCircle className="h-3.5 w-3.5" />
                 Dedicated Gifting Concierge
               </Badge>
-              <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-boutique-text">
-                Need Help Crafting a One-of-a-Kind Gift?
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-boutique-text">
+                Need help picking the right gift on a budget?
               </h2>
               <p className="text-xs sm:text-sm text-boutique-muted leading-relaxed max-w-2xl">
-                Whether you need a custom commissioned portrait, wedding hampers,
-                engraved favors, or specialized sizing, our boutique stylist is ready to assist you.
+                Message our stylist on WhatsApp—we&apos;ll put together options in minutes.
               </p>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent('Hello UNO TODO, I would like to inquire about a custom personalized gift!')}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    'Hello UNO TODO, I need help picking a gift on a budget!'
+                  )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   <Button variant="luxury" size="lg" className="gap-2 font-semibold text-sm">
                     <MessageCircle className="h-4 w-4" />
-                    Chat with Stylist on WhatsApp
+                    Message Our Stylist on WhatsApp
                   </Button>
                 </a>
-                <a href={`mailto:${BRAND_IDENTITY.email}`}>
+                <Link to="/contact">
                   <Button variant="outline" size="lg" className="text-sm font-semibold">
-                    Email: {BRAND_IDENTITY.email}
+                    Order Help &amp; Contact
                   </Button>
-                </a>
+                </Link>
               </div>
             </div>
 
             <div className="lg:col-span-4 bg-white p-6 rounded-2xl border border-flamingo-200 shadow-sm space-y-3">
               <h4 className="font-serif font-bold text-base text-boutique-text">
-                How Our Concierge Works
+                What Happens Next
               </h4>
               <ul className="space-y-2.5 text-xs text-boutique-muted">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-rose-accent shrink-0 mt-0.5" />
-                  <span>Share your budget, recipient preferences, and date.</span>
+                  <span>Share your budget, occasion, and recipient&apos;s style.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="h-4 w-4 text-rose-accent shrink-0 mt-0.5" />
-                  <span>Receive customized photo drafts & fragrance suggestions.</span>
+                  <span>Preview custom portraits or hamper pairings before dispatch.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-rose-accent shrink-0 mt-0.5" />
-                  <span>Manual payment verification before dispatch.</span>
+                  <Truck className="h-4 w-4 text-rose-accent shrink-0 mt-0.5" />
+                  <span>Triple-layer cushioned pan-India delivery.</span>
                 </li>
               </ul>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 6. Brand Values & Guarantees */}
-      <section className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="p-6 text-center space-y-2.5 border-flamingo-100">
-            <div className="mx-auto h-12 w-12 rounded-full bg-flamingo-100 flex items-center justify-center text-rose-accent">
-              <Heart className="h-6 w-6" />
-            </div>
-            <h3 className="font-serif text-base font-semibold text-boutique-text">
-              For Your Loved Ones
-            </h3>
-            <p className="text-xs text-boutique-muted leading-relaxed">
-              Every package is nestled with signature flamingo aesthetic, satin ribbon, and wax-sealed letters.
-            </p>
-          </Card>
-
-          <Card className="p-6 text-center space-y-2.5 border-flamingo-100">
-            <div className="mx-auto h-12 w-12 rounded-full bg-flamingo-100 flex items-center justify-center text-rose-accent">
-              <ShieldCheck className="h-6 w-6" />
-            </div>
-            <h3 className="font-serif text-base font-semibold text-boutique-text">
-              Manual Payment Security
-            </h3>
-            <p className="text-xs text-boutique-muted leading-relaxed">
-              Manual UPI, Direct Bank Transfers, and COD confirmed directly with transparent human verification.
-            </p>
-          </Card>
-
-          <Card className="p-6 text-center space-y-2.5 border-flamingo-100">
-            <div className="mx-auto h-12 w-12 rounded-full bg-flamingo-100 flex items-center justify-center text-rose-accent">
-              <Clock className="h-6 w-6" />
-            </div>
-            <h3 className="font-serif text-base font-semibold text-boutique-text">
-              Artisan Craftsmanship
-            </h3>
-            <p className="text-xs text-boutique-muted leading-relaxed">
-              Meticulously painted portraits, hand-poured pure soy candles, and hand-embroidered textiles.
-            </p>
-          </Card>
-
-          <Card className="p-6 text-center space-y-2.5 border-flamingo-100">
-            <div className="mx-auto h-12 w-12 rounded-full bg-flamingo-100 flex items-center justify-center text-rose-accent">
-              <Truck className="h-6 w-6" />
-            </div>
-            <h3 className="font-serif text-base font-semibold text-boutique-text">
-              Pan-India Safe Transit
-            </h3>
-            <p className="text-xs text-boutique-muted leading-relaxed">
-              Triple-layer cushioned protective packaging for fragile frames, flacons, and delicate artwork.
-            </p>
-          </Card>
         </div>
       </section>
     </div>

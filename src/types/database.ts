@@ -369,6 +369,129 @@ export interface Database {
         };
         Relationships: [];
       };
+      hamper_boxes: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          name: string;
+          slug: string;
+          description: string;
+          image_url: string | null;
+          price: number;
+          max_items: number;
+          dimensions: string | null;
+          badge: string | null;
+          stock_quantity: number;
+          display_order: number;
+          is_active: boolean;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          name: string;
+          slug: string;
+          description?: string;
+          image_url?: string | null;
+          price: number;
+          max_items?: number;
+          dimensions?: string | null;
+          badge?: string | null;
+          stock_quantity?: number;
+          display_order?: number;
+          is_active?: boolean;
+        };
+        Update: {
+          updated_at?: string;
+          name?: string;
+          slug?: string;
+          description?: string;
+          image_url?: string | null;
+          price?: number;
+          max_items?: number;
+          dimensions?: string | null;
+          badge?: string | null;
+          stock_quantity?: number;
+          display_order?: number;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      hamper_addons: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          name: string;
+          description: string;
+          image_url: string | null;
+          price: number;
+          addon_type: 'ribbon' | 'card' | 'wrap' | 'filler_decor';
+          display_order: number;
+          is_active: boolean;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          name: string;
+          description?: string;
+          image_url?: string | null;
+          price?: number;
+          addon_type?: 'ribbon' | 'card' | 'wrap' | 'filler_decor';
+          display_order?: number;
+          is_active?: boolean;
+        };
+        Update: {
+          updated_at?: string;
+          name?: string;
+          description?: string;
+          image_url?: string | null;
+          price?: number;
+          addon_type?: 'ribbon' | 'card' | 'wrap' | 'filler_decor';
+          display_order?: number;
+          is_active?: boolean;
+        };
+        Relationships: [];
+      };
+      saved_hampers: {
+        Row: {
+          id: string;
+          created_at: string;
+          updated_at: string;
+          customer_id: string;
+          name: string;
+          box_id: string;
+          filler_items: Json;
+          addon_ids: string[];
+          greeting_note: string | null;
+          estimated_total: number;
+        };
+        Insert: {
+          id?: string;
+          created_at?: string;
+          updated_at?: string;
+          customer_id: string;
+          name?: string;
+          box_id: string;
+          filler_items?: Json;
+          addon_ids?: string[];
+          greeting_note?: string | null;
+          estimated_total?: number;
+        };
+        Update: {
+          updated_at?: string;
+          customer_id?: string;
+          name?: string;
+          box_id?: string;
+          filler_items?: Json;
+          addon_ids?: string[];
+          greeting_note?: string | null;
+          estimated_total?: number;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {

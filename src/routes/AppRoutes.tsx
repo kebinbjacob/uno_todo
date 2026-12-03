@@ -7,25 +7,24 @@ import { HomePage } from '@/pages/HomePage';
 import { DesignSystemShowcase } from '@/pages/DesignSystemShowcase';
 import { CatalogPage } from '@/pages/store/CatalogPage';
 import { ProductDetailPage } from '@/pages/store/ProductDetailPage';
+import { HamperBuilderPage } from '@/pages/store/HamperBuilderPage';
+import { CheckoutPage } from '@/pages/store/CheckoutPage';
+import { CustomerAuthPage } from '@/pages/store/CustomerAuthPage';
+import { CustomerAccountPage } from '@/pages/store/CustomerAccountPage';
+import { OrderTrackingPage } from '@/pages/store/OrderTrackingPage';
+import { ContactSupportPage } from '@/pages/store/ContactSupportPage';
 import { AdminDashboard } from '@/pages/AdminDashboard';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
 import { AdminProductsPage } from '@/pages/admin/AdminProductsPage';
 import { AdminCustomizationPage } from '@/pages/admin/AdminCustomizationPage';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
+import { AdminHampersPage } from '@/pages/admin/AdminHampersPage';
+import { AdminPaymentsPage } from '@/pages/admin/AdminPaymentsPage';
+import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
+import { AdminCustomersPage } from '@/pages/admin/AdminCustomersPage';
+import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-
-const UpcomingPhaseView: React.FC<{ title: string; phase: string }> = ({ title, phase }) => (
-  <div className="p-8 text-center bg-white rounded-3xl border border-flamingo-100 shadow-soft space-y-4 max-w-xl mx-auto my-12">
-    <div className="inline-block p-4 rounded-full bg-flamingo-50 text-rose-accent">
-      <span className="text-3xl">✨</span>
-    </div>
-    <h2 className="font-serif text-2xl font-bold text-boutique-text">{title}</h2>
-    <p className="text-xs text-boutique-muted">
-      This subsystem is scheduled for <strong>{phase}</strong>. Catalog, personalization, and store settings from Phases 1–2 are active.
-    </p>
-  </div>
-);
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -39,16 +38,17 @@ export const AppRoutes: React.FC = () => {
         <Route path="category/:slug" element={<CatalogPage />} />
         <Route path="search" element={<CatalogPage />} />
         <Route path="product/:slug" element={<ProductDetailPage />} />
-        <Route
-          path="hamper-builder"
-          element={<UpcomingPhaseView title="Full-Screen Interactive Hamper Builder" phase="Phase 3" />}
-        />
-        <Route
-          path="checkout"
-          element={<UpcomingPhaseView title="Manual UPI, Bank Transfer & COD Checkout" phase="Phase 4" />}
-        />
+        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="login" element={<CustomerAuthPage initialMode="login" />} />
+        <Route path="register" element={<CustomerAuthPage initialMode="register" />} />
+        <Route path="account" element={<CustomerAccountPage />} />
+        <Route path="track-order" element={<OrderTrackingPage />} />
+        <Route path="contact" element={<ContactSupportPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+
+      {/* Full-Screen Standalone Interactive Hamper Studio */}
+      <Route path="/hamper-builder" element={<HamperBuilderPage />} />
 
       {/* Admin Authentication */}
       <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -67,22 +67,11 @@ export const AppRoutes: React.FC = () => {
         <Route path="categories" element={<AdminCategoriesPage />} />
         <Route path="customizations" element={<AdminCustomizationPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
-        <Route
-          path="payments"
-          element={<UpcomingPhaseView title="Manual Payment Verification Queue" phase="Phase 4" />}
-        />
-        <Route
-          path="orders"
-          element={<UpcomingPhaseView title="Order Management" phase="Phase 4" />}
-        />
-        <Route
-          path="hampers"
-          element={<UpcomingPhaseView title="Hamper Configurator & Packaging" phase="Phase 3" />}
-        />
-        <Route
-          path="customers"
-          element={<UpcomingPhaseView title="Customer Profiles & History" phase="Phase 4" />}
-        />
+        <Route path="payments" element={<AdminPaymentsPage />} />
+        <Route path="orders" element={<AdminOrdersPage />} />
+        <Route path="hampers" element={<AdminHampersPage />} />
+        <Route path="customers" element={<AdminCustomersPage />} />
+        <Route path="reports" element={<AdminReportsPage />} />
       </Route>
     </Routes>
   );

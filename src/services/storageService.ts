@@ -4,22 +4,29 @@ const MAX_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const PRODUCT_ASSETS_BUCKET = 'product-assets';
 
-export interface UploadedCustomizationAsset {
+export interface UploadedPrivateAsset {
   objectPath: string;
   previewUrl: string;
   fileName: string;
   isPrivateSigned: boolean;
 }
 
-export interface UploadedProductAsset {
+export type UploadedCustomizationAsset = UploadedPrivateAsset;
+
+export interface UploadedAsset {
   objectPath: string;
   publicUrl: string;
   fileName: string;
 }
 
+export type UploadedProductAsset = UploadedAsset;
+
 export function validateImageFile(file: File): string | null {
   if (!ALLOWED_MIME_TYPES.has(file.type)) {
     return 'Please upload a JPEG, PNG, or WebP image file.';
+  }
+  if (file.size <= 0) {
+    return 'Image file must not be empty.';
   }
   if (file.size > MAX_UPLOAD_SIZE_BYTES) {
     return 'Image file size must be 5 MB or smaller.';
@@ -42,11 +49,18 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
+async function createPreviewUrl(file: File): Promise<string> {
+  if (typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+    return URL.createObjectURL(file);
+  }
+  return readFileAsDataUrl(file);
+}
+
 export const storageService = {
   async uploadProductAsset(
     file: File,
-    folder: 'products' | 'categories' = 'products'
-  ): Promise<UploadedProductAsset> {
+    folder: 'products' | 'categories' | 'hampers' = 'products'
+  ): Promise<UploadedAsset> {
     const validationError = validateImageFile(file);
     if (validationError) {
       throw new Error(validationError);
@@ -106,20 +120,26 @@ export const storageService = {
     const idx = publicUrl.indexOf(marker);
     if (idx === -1) return;
 
-    const objectPath = decodeURIComponent(publicUrl.slice(idx + marker.length));
+    const rawPath = publicUrl.slice(idx + marker.length);
+    let objectPath: string;
+    try {
+      objectPath = decodeURIComponent(rawPath);
+    } catch {
+      return;
+    }
     if (!objectPath) return;
 
     await supabase.storage.from(PRODUCT_ASSETS_BUCKET).remove([objectPath]);
   },
 
-  async uploadPrivateCustomizationImage(file: File): Promise<UploadedCustomizationAsset> {
+  async uploadPrivateCustomizationImage(file: File): Promise<UploadedPrivateAsset> {
     const validationError = validateImageFile(file);
     if (validationError) {
       throw new Error(validationError);
     }
 
     if (!isSupabaseConfigured()) {
-      const previewUrl = URL.createObjectURL(file);
+      const previewUrl = await createPreviewUrl(file);
       return {
         objectPath: `dev-private/customer-customizations/${Date.now()}-${file.name}`,
         previewUrl,
@@ -134,6 +154,8 @@ export const storageService = {
       {
         body: {
           action: 'create_upload',
+          bucket: 'customer-customizations',
+          fileName: file.name,
           contentType: file.type,
         },
       }
@@ -155,7 +177,7 @@ export const storageService = {
       throw new Error('Failed to upload image to private storage.');
     }
 
-    const previewUrl = URL.createObjectURL(file);
+    const previewUrl = await createPreviewUrl(file);
     return {
       objectPath: uploadMeta.objectPath,
       previewUrl,
@@ -164,7 +186,67 @@ export const storageService = {
     };
   },
 
-  async getSignedViewUrl(objectPath: string): Promise<string> {
+  async uploadPaymentProof(file: File, scopePrefix?: string): Promise<UploadedPrivateAsset> {
+    const validationError = validateImageFile(file);
+    if (validationError) {
+      throw new Error(validationError);
+    }
+
+    const cleanScope = scopePrefix?.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+
+    if (!isSupabaseConfigured()) {
+      const previewUrl = await createPreviewUrl(file);
+      const scopedPart = cleanScope ? `${cleanScope}/` : '';
+      return {
+        objectPath: `dev-private/payment-proofs/${scopedPart}${Date.now()}-${file.name}`,
+        previewUrl,
+        fileName: file.name,
+        isPrivateSigned: false,
+      };
+    }
+
+    const { data: uploadMeta, error: fnError } = await supabase.functions.invoke(
+      'signed-upload-url',
+      {
+        body: {
+          action: 'create_upload',
+          bucket: 'payment-proofs',
+          fileName: file.name,
+          contentType: file.type,
+          ...(cleanScope ? { scopePrefix: cleanScope } : {}),
+        },
+      }
+    );
+
+    if (fnError || !uploadMeta?.signedUploadUrl) {
+      throw new Error(fnError?.message || 'Unable to authorize payment proof upload.');
+    }
+
+    const uploadResp = await fetch(uploadMeta.signedUploadUrl, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': file.type,
+      },
+      body: file,
+    });
+
+    if (!uploadResp.ok) {
+      throw new Error('Failed to upload payment proof to private storage.');
+    }
+
+    const previewUrl = await createPreviewUrl(file);
+    return {
+      objectPath: uploadMeta.objectPath,
+      previewUrl,
+      fileName: file.name,
+      isPrivateSigned: true,
+    };
+  },
+
+  async getSignedViewUrl(
+    objectPath: string,
+    bucket: 'customer-customizations' | 'payment-proofs' = 'customer-customizations'
+  ): Promise<string> {
     if (!isSupabaseConfigured() || objectPath.startsWith('dev-private/')) {
       return objectPath;
     }
@@ -172,6 +254,7 @@ export const storageService = {
     const { data, error } = await supabase.functions.invoke('signed-upload-url', {
       body: {
         action: 'create_view',
+        bucket,
         objectPath,
       },
     });

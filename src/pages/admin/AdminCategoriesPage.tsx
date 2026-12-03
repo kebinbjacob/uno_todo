@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Pencil, Trash2, Layers, Eye, EyeOff } from 'lucide-react';
+import { Plus, Pencil, Trash2, Layers, Eye, EyeOff, Upload, Loader2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +19,7 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { useCategories, useProducts, catalogKeys } from '@/hooks/useCatalog';
 import { adminService } from '@/services/adminService';
+import { storageService } from '@/services/storageService';
 import type { CatalogCategory } from '@/types/catalog';
 
 const categorySchema = z.object({
@@ -26,6 +27,7 @@ const categorySchema = z.object({
   slug: z.string().min(2, 'Slug is required'),
   description: z.string().min(4, 'Short description is required'),
   icon_name: z.string().default('Gift'),
+  image_url: z.string().optional().nullable(),
   display_order: z.coerce.number().int().min(0),
   is_featured: z.boolean(),
   is_active: z.boolean(),
@@ -42,6 +44,19 @@ export const AdminCategoriesPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<CatalogCategory | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const initialImageRef = useRef<string | null>(null);
+  const sessionUploadedRef = useRef<string | null>(null);
+  const modalSessionIdRef = useRef(0);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      modalSessionIdRef.current += 1;
+    };
+  }, []);
 
   const {
     register,
@@ -57,19 +72,27 @@ export const AdminCategoriesPage: React.FC = () => {
       slug: '',
       description: '',
       icon_name: 'Gift',
+      image_url: '',
       display_order: categories.length + 1,
       is_featured: false,
       is_active: true,
     },
   });
 
+  const currentImageUrl = (watch('image_url') || '').trim();
+
   const openCreateModal = () => {
+    modalSessionIdRef.current += 1;
+    setIsUploadingImage(false);
     setEditingCategory(null);
+    initialImageRef.current = null;
+    sessionUploadedRef.current = null;
     reset({
       name: '',
       slug: '',
       description: '',
       icon_name: 'Gift',
+      image_url: '',
       display_order: categories.length + 1,
       is_featured: false,
       is_active: true,
@@ -78,17 +101,80 @@ export const AdminCategoriesPage: React.FC = () => {
   };
 
   const openEditModal = (cat: CatalogCategory) => {
+    modalSessionIdRef.current += 1;
+    setIsUploadingImage(false);
     setEditingCategory(cat);
+    const existingImage = cat.image_url || '';
+    initialImageRef.current = existingImage || null;
+    sessionUploadedRef.current = null;
     reset({
       name: cat.name,
       slug: cat.slug,
       description: cat.description,
       icon_name: cat.icon_name || 'Gift',
+      image_url: existingImage,
       display_order: cat.display_order,
       is_featured: cat.is_featured,
       is_active: cat.is_active,
     });
     setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    modalSessionIdRef.current += 1;
+    setIsUploadingImage(false);
+    const unsavedUpload = sessionUploadedRef.current;
+    if (unsavedUpload && unsavedUpload !== initialImageRef.current) {
+      void storageService.deleteProductAssetIfOwned(unsavedUpload).catch(() => {});
+    }
+    sessionUploadedRef.current = null;
+    setIsModalOpen(false);
+  };
+
+  const handleCategoryImageUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const uploadSessionId = modalSessionIdRef.current;
+    setIsUploadingImage(true);
+    try {
+      const uploaded = await storageService.uploadProductAsset(file, 'categories');
+      if (uploadSessionId !== modalSessionIdRef.current || !isMountedRef.current) {
+        void storageService.deleteProductAssetIfOwned(uploaded.publicUrl).catch(() => {});
+        return;
+      }
+      const previousSessionUpload = sessionUploadedRef.current;
+      if (
+        previousSessionUpload &&
+        previousSessionUpload !== initialImageRef.current &&
+        previousSessionUpload !== uploaded.publicUrl
+      ) {
+        void storageService.deleteProductAssetIfOwned(previousSessionUpload).catch(() => {});
+      }
+      sessionUploadedRef.current = uploaded.publicUrl;
+      setValue('image_url', uploaded.publicUrl, { shouldDirty: true });
+    } catch (err) {
+      if (uploadSessionId !== modalSessionIdRef.current || !isMountedRef.current) {
+        return;
+      }
+      toast({
+        title: 'Image Upload Failed',
+        description:
+          err instanceof Error ? err.message : 'Unable to upload category image.',
+        variant: 'destructive',
+      });
+    } finally {
+      if (isMountedRef.current && uploadSessionId === modalSessionIdRef.current) {
+        setIsUploadingImage(false);
+      }
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveCategoryImage = () => {
+    setValue('image_url', '', { shouldDirty: true });
   };
 
   const handleNameAutoSlug = (val: string) => {
@@ -110,10 +196,26 @@ export const AdminCategoriesPage: React.FC = () => {
   const onSubmit = async (values: CategoryFormValues) => {
     setIsSaving(true);
     try {
+      const normalizedImageUrl = values.image_url?.trim() || null;
       await adminService.saveCategory({
         ...values,
+        image_url: normalizedImageUrl,
         id: editingCategory?.id,
       });
+
+      const candidates = Array.from(
+        new Set([initialImageRef.current, sessionUploadedRef.current])
+      ).filter((u): u is string => Boolean(u && u !== normalizedImageUrl));
+
+      if (candidates.length > 0) {
+        void Promise.allSettled(
+          candidates.map((u) => storageService.deleteProductAssetIfOwned(u))
+        );
+      }
+
+      sessionUploadedRef.current = null;
+      initialImageRef.current = normalizedImageUrl;
+
       await invalidateAll();
       toast({
         title: editingCategory ? 'Category Updated' : 'Category Created',
@@ -213,9 +315,24 @@ export const AdminCategoriesPage: React.FC = () => {
                         #{cat.display_order}
                       </td>
                       <td className="py-3.5 px-4">
-                        <div className="font-semibold text-boutique-text">{cat.name}</div>
-                        <div className="text-[11px] text-boutique-muted line-clamp-1 max-w-xs">
-                          {cat.description}
+                        <div className="flex items-center gap-3">
+                          {cat.image_url ? (
+                            <img
+                              src={cat.image_url}
+                              alt={cat.name}
+                              className="h-10 w-10 rounded-xl object-cover border border-flamingo-100 shrink-0"
+                            />
+                          ) : (
+                            <div className="h-10 w-10 rounded-xl bg-flamingo-50 border border-flamingo-100 flex items-center justify-center text-rose-accent shrink-0">
+                              <Layers className="h-4 w-4" />
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-semibold text-boutique-text">{cat.name}</div>
+                            <div className="text-[11px] text-boutique-muted line-clamp-1 max-w-xs">
+                              {cat.description}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-[11px] text-boutique-muted">
@@ -282,8 +399,14 @@ export const AdminCategoriesPage: React.FC = () => {
       )}
 
       {/* Create / Edit Category Modal */}
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-lg">
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!open) handleCloseModal();
+          else setIsModalOpen(true);
+        }}
+      >
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingCategory ? 'Edit Category' : 'Create New Category'}
@@ -328,6 +451,79 @@ export const AdminCategoriesPage: React.FC = () => {
               )}
             </div>
 
+            {/* Category Image Upload + Optional URL Fallback */}
+            <div className="space-y-2 rounded-2xl border border-flamingo-100 bg-flamingo-50/40 p-3.5">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold text-boutique-text">
+                  Category Image
+                </label>
+                <span className="text-[10px] text-boutique-muted">
+                  JPEG, PNG, or WebP (max 5 MB)
+                </span>
+              </div>
+
+              {currentImageUrl && (
+                <div className="flex items-center gap-3 rounded-2xl border border-flamingo-200 bg-white p-2.5">
+                  <img
+                    src={currentImageUrl}
+                    alt={watch('name') || 'Category preview'}
+                    className="h-14 w-14 rounded-xl object-cover border border-flamingo-100 shrink-0"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-semibold text-boutique-text">
+                      Category Thumbnail Preview
+                    </p>
+                    <p className="text-[10px] text-boutique-muted truncate">
+                      {currentImageUrl}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={handleRemoveCategoryImage}
+                    aria-label="Remove category image"
+                    className="text-rose-accent hover:bg-rose-50 gap-1"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Remove
+                  </Button>
+                </div>
+              )}
+
+              <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-flamingo-300 bg-white px-4 py-3.5 text-center cursor-pointer hover:bg-flamingo-50/50 transition-colors">
+                {isUploadingImage ? (
+                  <span className="flex items-center gap-2 text-xs font-semibold text-rose-accent">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Uploading category image...
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-2 text-xs font-semibold text-boutique-text">
+                    <Upload className="h-4 w-4 text-rose-accent" />
+                    Upload Category Image
+                  </span>
+                )}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Upload Category Image"
+                  disabled={isUploadingImage || isSaving}
+                  onChange={(e) => void handleCategoryImageUpload(e)}
+                  className="sr-only"
+                />
+              </label>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-boutique-muted">
+                  Or paste image URL (optional)
+                </label>
+                <Input
+                  {...register('image_url')}
+                  placeholder="https://..."
+                />
+              </div>
+            </div>
+
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label className="text-xs font-semibold">Display Order</label>
@@ -365,12 +561,23 @@ export const AdminCategoriesPage: React.FC = () => {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => setIsModalOpen(false)}
+                onClick={handleCloseModal}
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="luxury" size="sm" disabled={isSaving}>
-                {isSaving ? 'Saving...' : editingCategory ? 'Save Changes' : 'Create Category'}
+              <Button
+                type="submit"
+                variant="luxury"
+                size="sm"
+                disabled={isSaving || isUploadingImage}
+              >
+                {isUploadingImage
+                  ? 'Uploading...'
+                  : isSaving
+                  ? 'Saving...'
+                  : editingCategory
+                  ? 'Save Changes'
+                  : 'Create Category'}
               </Button>
             </DialogFooter>
           </form>

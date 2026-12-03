@@ -7,6 +7,7 @@ import type {
   PromotionalBanner,
   StoreSettings,
 } from '@/types/catalog';
+import type { HamperAddon, HamperBox, SavedHamper } from '@/types/hamper';
 
 const STORAGE_KEY = 'uno_todo_dev_store_v2';
 
@@ -17,6 +18,9 @@ export interface DevStoreSnapshot {
   banners: PromotionalBanner[];
   discounts: DiscountCode[];
   settings: StoreSettings;
+  hamperBoxes: HamperBox[];
+  hamperAddons: HamperAddon[];
+  savedHampers: SavedHamper[];
 }
 
 const DEFAULT_TEMPLATES: CustomizationTemplate[] = [
@@ -83,7 +87,7 @@ const DEFAULT_CATEGORIES: CatalogCategory[] = INITIAL_CATEGORIES.map((c, index) 
   is_active: true,
 }));
 
-const DEFAULT_PRODUCTS: CatalogProduct[] = [
+const TEST_ONLY_PRODUCTS: CatalogProduct[] = [
   {
     id: 'prod-1',
     category_id: 'cat-5',
@@ -91,24 +95,16 @@ const DEFAULT_PRODUCTS: CatalogProduct[] = [
     category_slug: 'embroidery-collections',
     name: 'Artisan Embroidered Linen Tunic & Shirt',
     slug: 'artisan-embroidered-linen-shirt',
-    description: 'Bespoke hand-embroidered flamingo and botanical motif crafted on breathable organic linen.',
+    description: 'Test fixture product',
     base_price: 1899,
     compare_at_price: 2499,
     sku: 'UNO-EMB-001',
     stock_quantity: 14,
     low_stock_threshold: 5,
-    images: [
-      'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1576995853123-5a10305d93c0?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-s', label: 'Small (S)', price_delta: 0 },
-      { id: 'v-m', label: 'Medium (M)', price_delta: 0 },
-      { id: 'v-l', label: 'Large (L)', price_delta: 0 },
-      { id: 'v-xl', label: 'Extra Large (XL)', price_delta: 100 },
-    ],
+    images: ['/assets/uno_todo_logo.jpg'],
+    variants: [{ id: 'v-s', label: 'Small (S)', price_delta: 0 }],
     badge: 'Artisan Handcrafted',
-    features: ['100% Breathable Organic Linen', 'Hand-stitched Boutique Motif', 'Optional Cuff Monogram'],
+    features: ['Organic Linen'],
     is_active: true,
     is_featured: true,
     is_customizable: true,
@@ -117,88 +113,25 @@ const DEFAULT_PRODUCTS: CatalogProduct[] = [
     created_at: '2026-11-01T10:00:00Z',
   },
   {
-    id: 'prod-2',
-    category_id: 'cat-7',
-    category_name: 'Customized Portraits',
-    category_slug: 'customized-portraits',
-    name: 'Customized Watercolor & Oil Couple Portrait',
-    slug: 'custom-watercolor-couple-portrait',
-    description: 'Commissioned fine-art portrait hand-painted from your favorite memory on 300 GSM archival paper.',
-    base_price: 2499,
-    compare_at_price: 3299,
-    sku: 'UNO-PRT-002',
-    stock_quantity: 8,
-    low_stock_threshold: 3,
-    images: [
-      'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1544717305-2782549b5136?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-a4', label: 'A4 Gallery Frame (8.3 x 11.7 in)', price_delta: 0 },
-      { id: 'v-a3', label: 'A3 Statement Frame (11.7 x 16.5 in)', price_delta: 750 },
-    ],
-    badge: 'Artist Commission',
-    features: ['300 GSM Archival Acid-Free Paper', 'Artist Draft Preview Before Dispatch', 'Protective Moisture Seal'],
-    is_active: true,
-    is_featured: true,
-    is_customizable: true,
-    customization_fields: [DEFAULT_TEMPLATES[2], DEFAULT_TEMPLATES[0], DEFAULT_TEMPLATES[3]],
-    is_hamper_eligible: false,
-    created_at: '2026-11-02T10:00:00Z',
-  },
-  {
-    id: 'prod-3',
-    category_id: 'cat-10',
-    category_name: 'Gifts & Hampers',
-    category_slug: 'gifts-and-hampers',
-    name: 'Bespoke Velvet Box Luxury Gift Hamper',
-    slug: 'bespoke-velvet-box-hamper',
-    description: 'Curated blush velvet gift trunk featuring a soy candle, pure rose attar, and wax-sealed greeting scroll.',
-    base_price: 3499,
-    compare_at_price: 4200,
-    sku: 'UNO-HMP-003',
-    stock_quantity: 12,
-    low_stock_threshold: 4,
-    images: [
-      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-blush', label: 'Blush Flamingo Velvet', price_delta: 0 },
-      { id: 'v-rose', label: 'Deep Rose Velvet', price_delta: 0 },
-    ],
-    badge: 'Signature Hamper',
-    features: ['Handcrafted Rigid Velvet Box', 'Satin Flamingo Ribbon', 'Personalized Wax-Sealed Note'],
-    is_active: true,
-    is_featured: true,
-    is_customizable: true,
-    customization_fields: [DEFAULT_TEMPLATES[0], DEFAULT_TEMPLATES[3]],
-    is_hamper_eligible: false,
-    created_at: '2026-11-03T10:00:00Z',
-  },
-  {
     id: 'prod-4',
     category_id: 'cat-13',
     category_name: 'Attars',
     category_slug: 'attars',
     name: 'Royal Oud & Damascus Rose Pure Attar (12ml)',
     slug: 'royal-oud-damascus-rose-attar',
-    description: 'Alcohol-free concentrated botanical perfume oil hydro-distilled with velvety Bulgarian rose and warm oud.',
+    description: 'Test fixture attar',
     base_price: 1250,
     compare_at_price: 1600,
     sku: 'UNO-ATT-004',
     stock_quantity: 22,
     low_stock_threshold: 5,
-    images: [
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=800&auto=format&fit=crop',
-    ],
+    images: ['/assets/uno_todo_logo.jpg'],
     variants: [
       { id: 'v-6ml', label: '6ml Travel Crystal', price_delta: -450 },
       { id: 'v-12ml', label: '12ml Boutique Crystal', price_delta: 0 },
     ],
     badge: 'Pure Botanical',
-    features: ['100% Alcohol-Free', 'Concentrated Natural Oil', 'Crystal Flacon with Glass Applicator'],
+    features: ['Alcohol-Free'],
     is_active: true,
     is_featured: true,
     is_customizable: false,
@@ -213,22 +146,16 @@ const DEFAULT_PRODUCTS: CatalogProduct[] = [
     category_slug: 'candles',
     name: 'Hand-Poured Soy Wax Botanical Candle',
     slug: 'hand-poured-soy-wax-botanical-candle',
-    description: 'Natural soy wax candle infused with pink peony petals, Egyptian amber, and crackling cedar wood wick.',
+    description: 'Test fixture candle',
     base_price: 799,
     compare_at_price: 999,
     sku: 'UNO-CND-005',
     stock_quantity: 30,
     low_stock_threshold: 6,
-    images: [
-      'https://images.unsplash.com/photo-1603006905003-be475563bc59?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1572726729437-3732efc7429c?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-peony', label: 'Pink Peony & Amber (200g)', price_delta: 0 },
-      { id: 'v-vanilla', label: 'Rosewood & Vanilla (200g)', price_delta: 0 },
-    ],
+    images: ['/assets/uno_todo_logo.jpg'],
+    variants: [{ id: 'v-peony', label: 'Pink Peony & Amber (200g)', price_delta: 0 }],
     badge: 'Clean Burn',
-    features: ['45+ Hours Clean Burn', 'Pure Essential Oil Infusion', 'Custom Jar Label Option'],
+    features: ['45+ Hours Clean Burn'],
     is_active: true,
     is_featured: true,
     is_customizable: true,
@@ -243,22 +170,16 @@ const DEFAULT_PRODUCTS: CatalogProduct[] = [
     category_slug: 'personalized-frames',
     name: 'Personalized Laser-Engraved Solid Wood Frame',
     slug: 'personalized-laser-engraved-wood-frame',
-    description: 'Hand-finished walnut wood frame engraved with your chosen quote, milestone date, and cherished photo.',
+    description: 'Test fixture frame',
     base_price: 1399,
     compare_at_price: 1799,
     sku: 'UNO-FRM-006',
     stock_quantity: 18,
     low_stock_threshold: 5,
-    images: [
-      'https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?q=80&w=800&auto=format&fit=crop',
-      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-5x7', label: '5 x 7 Tabletop', price_delta: 0 },
-      { id: 'v-8x10', label: '8 x 10 Wall & Desk', price_delta: 350 },
-    ],
+    images: ['/assets/uno_todo_logo.jpg'],
+    variants: [{ id: 'v-5x7', label: '5 x 7 Tabletop', price_delta: 0 }],
     badge: 'Timeless Keepsake',
-    features: ['Solid Natural Walnut Timber', 'Museum-Grade Glass Guard', 'Custom Deep Laser Inscription'],
+    features: ['Solid Walnut'],
     is_active: true,
     is_featured: true,
     is_customizable: true,
@@ -273,21 +194,16 @@ const DEFAULT_PRODUCTS: CatalogProduct[] = [
     category_slug: 'pipeline-crafts',
     name: 'Industrial Pipeline Craft Ambient Desk Lamp',
     slug: 'industrial-pipeline-craft-lamp',
-    description: 'Artistic steampunk iron piping lamp paired with a warm Edison filament bulb and brass valve switch.',
+    description: 'Test fixture lamp',
     base_price: 2199,
     compare_at_price: 2899,
     sku: 'UNO-PIP-007',
     stock_quantity: 4,
     low_stock_threshold: 5,
-    images: [
-      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-bronze', label: 'Antique Bronze Finish', price_delta: 0 },
-      { id: 'v-matte', label: 'Matte Charcoal Finish', price_delta: 0 },
-    ],
+    images: ['/assets/uno_todo_logo.jpg'],
+    variants: [],
     badge: 'Artisan Decor',
-    features: ['Heavy Cast Iron & Solid Wood Base', 'Warm Filament Edison Bulb Included', 'Hand-rubbed Bronze Patina'],
+    features: ['Cast Iron'],
     is_active: true,
     is_featured: true,
     is_customizable: false,
@@ -295,123 +211,14 @@ const DEFAULT_PRODUCTS: CatalogProduct[] = [
     is_hamper_eligible: false,
     created_at: '2026-11-07T10:00:00Z',
   },
-  {
-    id: 'prod-8',
-    category_id: 'cat-4',
-    category_name: 'Customized Printed T-shirts & Shirts',
-    category_slug: 'custom-printed-tees',
-    name: 'Custom Graphic & Typography Oversized Tee',
-    slug: 'custom-graphic-typography-oversized-tee',
-    description: '240 GSM heavy combed cotton oversized t-shirt printed with your custom artwork, illustration, or quote.',
-    base_price: 999,
-    compare_at_price: 1399,
-    sku: 'UNO-TEE-008',
-    stock_quantity: 25,
-    low_stock_threshold: 5,
-    images: [
-      'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-s', label: 'S (Blush Pink)', price_delta: 0 },
-      { id: 'v-m', label: 'M (Blush Pink)', price_delta: 0 },
-      { id: 'v-l', label: 'L (Ivory White)', price_delta: 0 },
-      { id: 'v-xl', label: 'XL (Ivory White)', price_delta: 0 },
-    ],
-    badge: 'Custom Print',
-    features: ['240 GSM French Terry Cotton', 'Pre-Shrunk Boutique Fit', 'Your Custom Print or Quote'],
-    is_active: true,
-    is_featured: true,
-    is_customizable: true,
-    customization_fields: [DEFAULT_TEMPLATES[0], DEFAULT_TEMPLATES[2]],
-    is_hamper_eligible: true,
-    created_at: '2026-11-08T10:00:00Z',
-  },
-  {
-    id: 'prod-9',
-    category_id: 'cat-12',
-    category_name: 'Perfumes',
-    category_slug: 'perfumes',
-    name: 'Flamingo Velvet Eau De Parfum (50ml)',
-    slug: 'flamingo-velvet-eau-de-parfum',
-    description: 'Signature UNO TODO fragrance blending pink peppercorn, wild peony, white musk, and warm cashmere woods.',
-    base_price: 1699,
-    compare_at_price: 2199,
-    sku: 'UNO-PRF-009',
-    stock_quantity: 16,
-    low_stock_threshold: 4,
-    images: [
-      'https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-50ml', label: '50ml Eau De Parfum', price_delta: 0 },
-      { id: 'v-100ml', label: '100ml Collector Edition', price_delta: 900 },
-    ],
-    badge: 'Signature Scent',
-    features: ['Long-Lasting EDP Concentration', 'Gift-Ready Magnetic Box', 'Bottle Initial Engraving Option'],
-    is_active: true,
-    is_featured: false,
-    is_customizable: true,
-    customization_fields: [DEFAULT_TEMPLATES[1]],
-    is_hamper_eligible: true,
-    created_at: '2026-11-09T10:00:00Z',
-  },
-  {
-    id: 'prod-10',
-    category_id: 'cat-6',
-    category_name: 'Mini Portraits',
-    category_slug: 'mini-portraits',
-    name: 'Pocket Easel Hand-Painted Mini Portrait',
-    slug: 'pocket-easel-mini-portrait',
-    description: 'Charming 4x4 inch mini canvas portrait complete with a natural beechwood tabletop display easel.',
-    base_price: 899,
-    compare_at_price: 1199,
-    sku: 'UNO-MPR-010',
-    stock_quantity: 11,
-    low_stock_threshold: 4,
-    images: [
-      'https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=800&auto=format&fit=crop',
-    ],
-    variants: [
-      { id: 'v-4x4', label: '4 x 4 Inch Mini Canvas + Easel', price_delta: 0 },
-    ],
-    badge: 'Keepsake Art',
-    features: ['Includes Beechwood Display Easel', 'Hand-Painted Acrylic Detail', 'Ideal for Desk or Gift Hampers'],
-    is_active: true,
-    is_featured: false,
-    is_customizable: true,
-    customization_fields: [DEFAULT_TEMPLATES[2], DEFAULT_TEMPLATES[3]],
-    is_hamper_eligible: true,
-    created_at: '2026-11-10T10:00:00Z',
-  },
 ];
 
-const DEFAULT_BANNERS: PromotionalBanner[] = [
-  {
-    id: 'banner-1',
-    title: 'Welcome to UNO TODO — Bespoke Gifting & Boutique Craft',
-    subtitle: 'Complimentary wax-sealed greeting notes & protective gift wrapping on all hampers.',
-    cta_label: 'Explore Full Catalog',
-    cta_link: '/shop',
-    badge_text: 'Estd 2026',
-    theme: 'flamingo',
-    display_order: 1,
-    is_active: true,
-  },
-];
+const isTestEnv = import.meta.env.MODE === 'test';
+const DEFAULT_PRODUCTS: CatalogProduct[] = isTestEnv ? TEST_ONLY_PRODUCTS : [];
 
-const DEFAULT_DISCOUNTS: DiscountCode[] = [
-  {
-    id: 'disc-1',
-    code: 'FLAMINGO10',
-    description: '10% welcome privilege on boutique orders over ₹999',
-    discount_type: 'percentage',
-    discount_value: 10,
-    min_order_amount: 999,
-    max_discount_amount: 500,
-    is_active: true,
-    expires_at: null,
-  },
-];
+const DEFAULT_BANNERS: PromotionalBanner[] = [];
+
+const DEFAULT_DISCOUNTS: DiscountCode[] = [];
 
 const DEFAULT_SETTINGS: StoreSettings = {
   id: 'store-settings-1',
@@ -447,14 +254,135 @@ const DEFAULT_SETTINGS: StoreSettings = {
   },
 };
 
+const DEFAULT_HAMPER_BOXES: HamperBox[] = [
+  {
+    id: 'box-flamingo',
+    name: 'Signature Flamingo Pink Box',
+    slug: 'signature-flamingo-pink-box',
+    description:
+      'Sturdy matte flamingo pink rigid gift box with embossed silver foil UNO TODO monogram.',
+    image_url:
+      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=800&auto=format&fit=crop',
+    price: 399,
+    max_items: 4,
+    dimensions: '28 × 22 × 11 cm',
+    badge: 'Bestseller',
+    stock_quantity: 25,
+    display_order: 1,
+    is_active: true,
+  },
+  {
+    id: 'box-velvet',
+    name: 'Blush Velvet Luxury Trunk',
+    slug: 'blush-velvet-luxury-trunk',
+    description:
+      'Plush blush velvet keepsake trunk with magnetic closure and brushed rose-gold clasps.',
+    image_url:
+      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?q=80&w=800&auto=format&fit=crop',
+    price: 699,
+    max_items: 6,
+    dimensions: '34 × 26 × 14 cm',
+    badge: 'Luxury Edition',
+    stock_quantity: 15,
+    display_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'box-wood',
+    name: 'Artisan Pine Wood Keepsake Chest',
+    slug: 'artisan-pine-wood-chest',
+    description:
+      'Hand-finished natural pine chest with antique brass latch, wax seal, and satin lining.',
+    image_url:
+      'https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?q=80&w=800&auto=format&fit=crop',
+    price: 899,
+    max_items: 8,
+    dimensions: '38 × 28 × 16 cm',
+    badge: 'Grand Keepsake',
+    stock_quantity: 10,
+    display_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'box-petite',
+    name: 'Petite Soft Pink Keepsake Box',
+    slug: 'petite-soft-pink-box',
+    description:
+      'Compact soft pink boutique box crafted for intimate two-item fragrance or candle pairings.',
+    image_url:
+      'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=600&auto=format&fit=crop',
+    price: 249,
+    max_items: 2,
+    dimensions: '20 × 16 × 9 cm',
+    badge: 'Starter',
+    stock_quantity: 30,
+    display_order: 4,
+    is_active: true,
+  },
+];
+
+const DEFAULT_HAMPER_ADDONS: HamperAddon[] = [
+  {
+    id: 'addon-ribbon',
+    name: 'Flamingo Satin Ribbon & Wax Seal',
+    description:
+      'Hand-tied double-faced satin ribbon finished with a deep rose UNO TODO wax seal.',
+    image_url: null,
+    price: 49,
+    addon_type: 'ribbon',
+    display_order: 1,
+    is_active: true,
+  },
+  {
+    id: 'addon-card',
+    name: 'Deep Rose Foil-Stamped Greeting Card',
+    description:
+      'Heavy 350 GSM cotton card with your personalized message calligraphed inside.',
+    image_url: null,
+    price: 79,
+    addon_type: 'card',
+    display_order: 2,
+    is_active: true,
+  },
+  {
+    id: 'addon-babys-breath',
+    name: "Botanical Dried Baby's Breath Sprig",
+    description:
+      'Delicate preserved floral accent tucked inside the gift bed for romantic unboxing.',
+    image_url: null,
+    price: 99,
+    addon_type: 'filler_decor',
+    display_order: 3,
+    is_active: true,
+  },
+  {
+    id: 'addon-silk-wrap',
+    name: 'Soft Pink Silk Tissue & Shredded Crinkle Wrap',
+    description:
+      'Complimentary protective blush tissue lining and signature crinkle fill.',
+    image_url: null,
+    price: 0,
+    addon_type: 'wrap',
+    display_order: 4,
+    is_active: true,
+  },
+];
+
+function cloneData<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
 function createInitialSnapshot(): DevStoreSnapshot {
   return {
-    categories: DEFAULT_CATEGORIES,
-    products: DEFAULT_PRODUCTS,
-    customizationTemplates: DEFAULT_TEMPLATES,
-    banners: DEFAULT_BANNERS,
-    discounts: DEFAULT_DISCOUNTS,
-    settings: DEFAULT_SETTINGS,
+    categories: cloneData(DEFAULT_CATEGORIES),
+    products: cloneData(DEFAULT_PRODUCTS),
+    customizationTemplates: cloneData(DEFAULT_TEMPLATES),
+    banners: cloneData(DEFAULT_BANNERS),
+    discounts: cloneData(DEFAULT_DISCOUNTS),
+    settings: cloneData(DEFAULT_SETTINGS),
+    hamperBoxes: cloneData(DEFAULT_HAMPER_BOXES),
+    hamperAddons: cloneData(DEFAULT_HAMPER_ADDONS),
+    savedHampers: [],
   };
 }
 
@@ -469,7 +397,21 @@ export function getDevStore(): DevStoreSnapshot {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
       return initial;
     }
-    return JSON.parse(raw) as DevStoreSnapshot;
+    const parsed = JSON.parse(raw) as Partial<DevStoreSnapshot>;
+    const initial = createInitialSnapshot();
+    return {
+      ...initial,
+      ...parsed,
+      hamperBoxes: Array.isArray(parsed.hamperBoxes)
+        ? parsed.hamperBoxes
+        : initial.hamperBoxes,
+      hamperAddons: Array.isArray(parsed.hamperAddons)
+        ? parsed.hamperAddons
+        : initial.hamperAddons,
+      savedHampers: Array.isArray(parsed.savedHampers)
+        ? parsed.savedHampers
+        : initial.savedHampers,
+    };
   } catch {
     return createInitialSnapshot();
   }

@@ -124,6 +124,10 @@ export const catalogService = {
       list = list.filter((p) => p.stock_quantity > 0);
     }
 
+    if (filters.hamperEligibleOnly) {
+      list = list.filter((p) => p.is_hamper_eligible);
+    }
+
     if (typeof filters.maxPrice === 'number' && filters.maxPrice > 0) {
       list = list.filter((p) => p.base_price <= filters.maxPrice!);
     }

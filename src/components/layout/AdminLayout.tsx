@@ -14,6 +14,7 @@ import {
   CreditCard,
   Sliders,
   LogOut,
+  BarChart3,
 } from 'lucide-react';
 import { BRAND_IDENTITY } from '@/types/brand';
 import { Badge } from '@/components/ui/badge';
@@ -32,16 +33,22 @@ export const AdminLayout: React.FC = () => {
     navigate('/admin/login', { replace: true });
   };
 
-  const navItems = [
+  const navItems: Array<{
+    label: string;
+    path: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: string;
+  }> = [
     { label: 'Overview', path: '/admin', icon: LayoutDashboard },
+    { label: 'Manual Payments', path: '/admin/payments', icon: CreditCard },
+    { label: 'Orders', path: '/admin/orders', icon: ShoppingBag },
     { label: 'Products & Inventory', path: '/admin/products', icon: Package },
     { label: 'Categories', path: '/admin/categories', icon: Layers },
+    { label: 'Hamper Builder', path: '/admin/hampers', icon: Gift },
     { label: 'Customization Config', path: '/admin/customizations', icon: Sliders },
+    { label: 'Customers', path: '/admin/customers', icon: Users },
+    { label: 'Reports', path: '/admin/reports', icon: BarChart3 },
     { label: 'Store & Payments', path: '/admin/settings', icon: Settings },
-    { label: 'Manual Payments', path: '/admin/payments', icon: CreditCard, badge: 'Phase 4' },
-    { label: 'Orders', path: '/admin/orders', icon: ShoppingBag, badge: 'Phase 4' },
-    { label: 'Hamper Builder', path: '/admin/hampers', icon: Gift, badge: 'Phase 3' },
-    { label: 'Customers', path: '/admin/customers', icon: Users, badge: 'Phase 4' },
   ];
 
   return (

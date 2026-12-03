@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import type { CartHamperConfig } from '@/types/hamper';
 
 export interface CartCustomization {
   textEngraving?: string;
@@ -22,6 +24,7 @@ export interface CartItem {
   selectedVariant?: string;
   customization?: CartCustomization;
   isHamper?: boolean;
+  hamperConfig?: CartHamperConfig;
 }
 
 interface CartState {
@@ -32,51 +35,110 @@ interface CartState {
   clearCart: () => void;
   getTotalItems: () => number;
   getSubtotal: () => number;
+  itemCount: () => number;
+  subtotal: () => number;
 }
 
-export const useCartStore = create<CartState>((set, get) => ({
-  items: [],
-  addItem: (newItem, quantity = 1) => {
-    set((state) => {
-      const existing = state.items.find((item) => item.id === newItem.id);
-      if (existing) {
-        return {
-          items: state.items.map((item) =>
-            item.id === newItem.id
-              ? { ...item, quantity: item.quantity + quantity }
-              : item
-          ),
-        };
-      }
-      return {
-        items: [...state.items, { ...newItem, quantity }],
-      };
-    });
+const CART_STORAGE_KEY = 'uno_todo_cart_v1';
+
+const safeStorage: StateStorage = {
+  getItem: (name: string): string | null => {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return null;
+    }
+    try {
+      return window.localStorage.getItem(name);
+    } catch {
+      return null;
+    }
   },
-  removeItem: (itemId) => {
-    set((state) => ({
-      items: state.items.filter((item) => item.id !== itemId),
-    }));
-  },
-  updateQuantity: (itemId, quantity) => {
-    if (quantity <= 0) {
-      get().removeItem(itemId);
+  setItem: (name: string, value: string): void => {
+    if (typeof window === 'undefined' || !window.localStorage) {
       return;
     }
-    set((state) => ({
-      items: state.items.map((item) =>
-        item.id === itemId ? { ...item, quantity } : item
-      ),
-    }));
+    try {
+      window.localStorage.setItem(name, value);
+    } catch {
+      // Ignore storage quota or restricted-mode failures cleanly
+    }
   },
-  clearCart: () => set({ items: [] }),
-  getTotalItems: () => {
-    return get().items.reduce((total, item) => total + item.quantity, 0);
+  removeItem: (name: string): void => {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return;
+    }
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      // Ignore storage errors cleanly
+    }
   },
-  getSubtotal: () => {
-    return get().items.reduce(
-      (total, item) => total + item.price * item.quantity,
-      0
-    );
-  },
-}));
+};
+
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      items: [],
+      addItem: (newItem, quantity = 1) => {
+        const safeQty = Math.max(1, Math.floor(Number(quantity) || 1));
+        set((state) => {
+          const existing = state.items.find((item) => item.id === newItem.id);
+          if (existing) {
+            return {
+              items: state.items.map((item) =>
+                item.id === newItem.id
+                  ? { ...item, quantity: item.quantity + safeQty }
+                  : item
+              ),
+            };
+          }
+          return {
+            items: [...state.items, { ...newItem, quantity: safeQty }],
+          };
+        });
+      },
+      removeItem: (itemId) => {
+        set((state) => ({
+          items: state.items.filter((item) => item.id !== itemId),
+        }));
+      },
+      updateQuantity: (itemId, quantity) => {
+        if (quantity <= 0) {
+          get().removeItem(itemId);
+          return;
+        }
+        set((state) => ({
+          items: state.items.map((item) =>
+            item.id === itemId ? { ...item, quantity } : item
+          ),
+        }));
+      },
+      clearCart: () => set({ items: [] }),
+      getTotalItems: () => {
+        return get().items.reduce((total, item) => total + item.quantity, 0);
+      },
+      getSubtotal: () => {
+        return get().items.reduce(
+          (total, item) => total + item.price * item.quantity,
+          0
+        );
+      },
+      itemCount: () => get().getTotalItems(),
+      subtotal: () => get().getSubtotal(),
+    }),
+    {
+      name: CART_STORAGE_KEY,
+      version: 1,
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (state) => ({ items: state.items }),
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<CartState> | undefined;
+        return {
+          ...currentState,
+          items: Array.isArray(persisted?.items)
+            ? persisted.items
+            : currentState.items,
+        };
+      },
+    }
+  )
+);

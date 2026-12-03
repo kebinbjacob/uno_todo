@@ -143,12 +143,12 @@ export const Footer: React.FC = () => {
                 </li>
               ))}
               <li>
-                <a
-                  href="#hamper-builder"
+                <Link
+                  to="/hamper-builder"
                   className="font-semibold text-rose-accent hover:underline flex items-center gap-1"
                 >
                   🎁 Build Custom Hamper
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -218,8 +218,11 @@ export const Footer: React.FC = () => {
         <div className="pt-8 border-t border-flamingo-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-boutique-muted">
           <p>© {new Date().getFullYear()} UNO TODO. All rights reserved. Estd {BRAND_IDENTITY.estd}.</p>
           <div className="flex items-center gap-6">
-            <Link to="/design-system" className="hover:text-rose-accent">
-              Design System Showcase
+            <Link to="/track-order" className="hover:text-rose-accent">
+              Track Order
+            </Link>
+            <Link to="/contact" className="hover:text-rose-accent">
+              Order Help
             </Link>
             <Link to="/admin" className="hover:text-rose-accent">
               Admin Portal

@@ -76,3 +76,108 @@ export function calculateDeliveryCharge(
   const standardFee = settings?.standard_delivery_charge ?? 99;
   return netMerchandiseAmount >= threshold ? 0 : standardFee;
 }
+
+function roundCurrency(amount: number): number {
+  return Math.round((amount + Number.EPSILON) * 100) / 100;
+}
+
+function clampNonNegativeNumber(value: unknown): number {
+  const num = Number(value);
+  if (!Number.isFinite(num) || num < 0) return 0;
+  return num;
+}
+
+export interface HamperFillerPriceInput {
+  quantity: number;
+  unitPrice?: number;
+  product?: Pick<CatalogProduct, 'base_price' | 'variants' | 'customization_fields'>;
+  variantId?: string;
+  customizationValues?: Record<string, string | boolean | undefined>;
+}
+
+export interface HamperAddonPriceInput {
+  price: number;
+}
+
+export interface CalculateHamperPriceInput {
+  boxPrice: number;
+  fillerItems: HamperFillerPriceInput[];
+  addons?: HamperAddonPriceInput[];
+}
+
+export interface HamperPriceBreakdown {
+  boxPrice: number;
+  fillersBaseTotal: number;
+  fillerCustomizationTotal: number;
+  fillersTotal: number;
+  addonsTotal: number;
+  totalFillerCount: number;
+  unitTotal: number;
+}
+
+export function calculateHamperPrice({
+  boxPrice,
+  fillerItems,
+  addons = [],
+}: CalculateHamperPriceInput): HamperPriceBreakdown {
+  const safeBoxPrice = clampNonNegativeNumber(boxPrice);
+
+  let totalFillerCount = 0;
+  let fillersBaseTotal = 0;
+  let fillerCustomizationTotal = 0;
+  let fillersTotal = 0;
+
+  for (const item of fillerItems || []) {
+    const rawQty = Number(item.quantity);
+    const qty = Number.isFinite(rawQty) ? Math.max(0, Math.floor(rawQty)) : 0;
+    if (qty === 0) continue;
+
+    let unitBase = 0;
+    let unitCust = 0;
+    let unitPrice = 0;
+
+    if (item.product) {
+      const breakdown = calculateProductUnitPrice(
+        item.product,
+        item.variantId,
+        item.customizationValues || {}
+      );
+      unitBase = clampNonNegativeNumber(breakdown.basePrice + breakdown.variantDelta);
+      unitCust = clampNonNegativeNumber(breakdown.customizationCharge);
+      unitPrice = clampNonNegativeNumber(breakdown.unitTotal);
+    } else {
+      unitPrice = clampNonNegativeNumber(item.unitPrice);
+      unitBase = unitPrice;
+      unitCust = 0;
+    }
+
+    totalFillerCount += qty;
+    fillersBaseTotal += unitBase * qty;
+    fillerCustomizationTotal += unitCust * qty;
+    fillersTotal += unitPrice * qty;
+  }
+
+  let addonsTotal = 0;
+  for (const addon of addons || []) {
+    addonsTotal += clampNonNegativeNumber(addon.price);
+  }
+
+  const roundedBoxPrice = roundCurrency(safeBoxPrice);
+  const roundedFillersBaseTotal = roundCurrency(fillersBaseTotal);
+  const roundedFillerCustTotal = roundCurrency(fillerCustomizationTotal);
+  const roundedFillersTotal = roundCurrency(fillersTotal);
+  const roundedAddonsTotal = roundCurrency(addonsTotal);
+  const unitTotal = roundCurrency(
+    roundedBoxPrice + roundedFillersTotal + roundedAddonsTotal
+  );
+
+  return {
+    boxPrice: roundedBoxPrice,
+    fillersBaseTotal: roundedFillersBaseTotal,
+    fillerCustomizationTotal: roundedFillerCustTotal,
+    fillersTotal: roundedFillersTotal,
+    addonsTotal: roundedAddonsTotal,
+    totalFillerCount,
+    unitTotal,
+  };
+}
