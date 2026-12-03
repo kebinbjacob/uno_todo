@@ -17,6 +17,7 @@ import {
   BarChart3,
   Moon,
   Sun,
+  MessageSquare,
 } from 'lucide-react';
 import { BRAND_IDENTITY } from '@/types/brand';
 import { Badge } from '@/components/ui/badge';
@@ -63,6 +64,7 @@ export const AdminLayout: React.FC = () => {
     { label: 'Hamper Builder', path: '/admin/hampers', icon: Gift },
     { label: 'Customization Config', path: '/admin/customizations', icon: Sliders },
     { label: 'Customers', path: '/admin/customers', icon: Users },
+    { label: 'Support Messages', path: '/admin/support', icon: MessageSquare },
     { label: 'Reports', path: '/admin/reports', icon: BarChart3 },
     { label: 'Store & Payments', path: '/admin/settings', icon: Settings },
   ];

@@ -66,7 +66,7 @@ export const AdminLoginPage: React.FC = () => {
             />
           </Link>
           <div>
-            <Badge variant="default" className="mb-2">
+            <Badge variant="default" className="mb-2">                                                           
               <ShieldCheck className="h-3 w-3 mr-1" />
               Restricted Access
             </Badge>

@@ -24,6 +24,7 @@ import { AdminPaymentsPage } from '@/pages/admin/AdminPaymentsPage';
 import { AdminOrdersPage } from '@/pages/admin/AdminOrdersPage';
 import { AdminCustomersPage } from '@/pages/admin/AdminCustomersPage';
 import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
+import { AdminSupportPage } from '@/pages/admin/AdminSupportPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 export const AppRoutes: React.FC = () => {
@@ -71,6 +72,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="orders" element={<AdminOrdersPage />} />
         <Route path="hampers" element={<AdminHampersPage />} />
         <Route path="customers" element={<AdminCustomersPage />} />
+        <Route path="support" element={<AdminSupportPage />} />
         <Route path="reports" element={<AdminReportsPage />} />
       </Route>
     </Routes>

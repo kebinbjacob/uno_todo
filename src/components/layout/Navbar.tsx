@@ -228,8 +228,14 @@ export const Navbar: React.FC = () => {
             </Link>
 
             <Link to="/track-order" className="hidden lg:inline-flex">
-              <Button variant="ghost" size="sm" className="text-xs text-boutique-muted hover:text-rose-accent">
-                Order Help
+              <Button variant="ghost" size="sm" className="text-xs text-boutique-text font-semibold hover:text-rose-accent">
+                Track Order
+              </Button>
+            </Link>
+
+            <Link to="/contact" className="hidden lg:inline-flex">
+              <Button variant="ghost" size="sm" className="text-xs text-boutique-text font-semibold hover:text-rose-accent">
+                Support
               </Button>
             </Link>
 

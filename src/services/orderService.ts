@@ -391,4 +391,41 @@ export const orderService = {
     if (error) throw new Error(error.message);
     return data as unknown as SupportInquiry;
   },
+
+  async getSupportInquiries(): Promise<SupportInquiry[]> {
+    if (!isSupabaseConfigured()) {
+      return getDevSupportInquiries();
+    }
+
+    const { data, error } = await supabase
+      .from('support_inquiries' as never)
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data as unknown as SupportInquiry[]) || [];
+  },
+
+  async updateSupportInquiryStatus(
+    id: string,
+    status: SupportInquiry['status']
+  ): Promise<SupportInquiry> {
+    if (!isSupabaseConfigured()) {
+      const list = getDevSupportInquiries();
+      const idx = list.findIndex((item) => item.id === id);
+      if (idx === -1) throw new Error('Support inquiry not found.');
+      const updated: SupportInquiry = { ...list[idx], status };
+      list[idx] = updated;
+      saveDevSupportInquiries(list);
+      return updated;
+    }
+
+    const { data, error } = await supabase
+      .from('support_inquiries' as never)
+      .update({ status } as never)
+      .eq('id', id)
+      .select()
+      .single();
+    if (error) throw new Error(error.message);
+    return data as unknown as SupportInquiry;
+  },
 };

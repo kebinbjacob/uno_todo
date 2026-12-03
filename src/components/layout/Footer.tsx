@@ -236,7 +236,7 @@ export const Footer: React.FC = () => {
               Track Order
             </Link>
             <Link to="/contact" className="hover:text-rose-accent">
-              Order Help
+              Support
             </Link>
             <Link to="/admin" className="hover:text-rose-accent">
               Admin Portal
