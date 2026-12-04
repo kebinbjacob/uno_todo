@@ -18,6 +18,8 @@ import { ProductCard } from '@/components/store/ProductCard';
 import { PersonalizationStudio } from '@/features/personalization/PersonalizationStudio';
 import { useProductBySlug, useProducts } from '@/hooks/useCatalog';
 import { usePageSeo } from '@/hooks/usePageSeo';
+import { SeoHead } from '@/components/seo/SeoHead';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { useCartStore } from '@/stores/cartStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useToast } from '@/components/ui/use-toast';
@@ -195,6 +197,33 @@ export const ProductDetailPage: React.FC = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 sm:py-12 space-y-16">
+      <SeoHead
+        title={`${product.name} | UNO TODO`}
+        description={product.short_description || product.description || `Shop ${product.name} handcrafted at UNO TODO.`}
+        path={`/product/${product.slug}`}
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: product.name,
+          description: product.short_description || product.description || product.name,
+          image: images,
+          brand: {
+            '@type': 'Brand',
+            name: 'UNO TODO',
+          },
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'INR',
+            price: priceBreakdown.unitTotal,
+            availability: isOutOfStock
+              ? 'https://schema.org/OutOfStock'
+              : 'https://schema.org/InStock',
+            url: `https://unotodo.in/product/${product.slug}`,
+          },
+        }}
+      />
       {/* Breadcrumb */}
       <nav className="flex items-center gap-2 text-xs text-boutique-muted">
         <Link to="/" className="hover:text-rose-accent">Home</Link>

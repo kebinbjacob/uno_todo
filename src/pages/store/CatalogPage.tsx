@@ -15,6 +15,7 @@ import { ProductCard } from '@/components/store/ProductCard';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { SeoHead } from '@/components/seo/SeoHead';
+import { JsonLd } from '@/components/seo/JsonLd';
 import type { CatalogSortOption } from '@/types/catalog';
 
 export const CatalogPage: React.FC = () => {
@@ -109,6 +110,28 @@ export const CatalogPage: React.FC = () => {
         }
         path={activeCategory ? `/category/${activeCategory.slug}` : '/shop'}
       />
+      {activeCategory && (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: 'Home',
+                item: 'https://unotodo.in/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: activeCategory.name,
+                item: `https://unotodo.in/category/${activeCategory.slug}`,
+              },
+            ],
+          }}
+        />
+      )}
       {/* Active Promotional Banner */}
       {topBanner && (
         <div className="rounded-3xl gradient-flamingo p-6 sm:p-8 text-white shadow-boutique flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

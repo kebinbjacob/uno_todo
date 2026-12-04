@@ -23,6 +23,7 @@ import { HamperPreviewWidget } from '@/components/store/HamperPreviewWidget';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { SeoHead } from '@/components/seo/SeoHead';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 const CATEGORY_PILLARS = [
   {
@@ -83,6 +84,18 @@ export const HomePage: React.FC = () => {
         title="UNO TODO | Handcrafted Gifts, Custom Portraits & Boutique Hampers"
         description="Gifts that feel made for them—not pulled off a shelf. Shop custom portraits, embroidered apparel, wax-sealed hampers, attars, perfumes, and soy candles."
         path="/"
+      />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'UNO TODO',
+          url: 'https://unotodo.in',
+          logo: 'https://unotodo.in/assets/uno_todo_logo.jpg',
+          email: 'unotodoonline@gmail.com',
+          foundingDate: '2026',
+          sameAs: ['https://www.instagram.com/uno_todo_/'],
+        }}
       />
       {/* 1. Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-flamingo-50/70 via-white to-white pt-10 pb-16 sm:pt-16 sm:pb-24">

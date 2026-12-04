@@ -19,7 +19,7 @@ export function render(url: string, dehydratedState?: DehydratedState) {
 
   const { helmet } = helmetContext;
   const head = helmet
-    ? `${helmet.title.toString()}${helmet.meta.toString()}${helmet.link.toString()}`
+    ? `${helmet.title.toString()}${helmet.meta.toString()}${helmet.link.toString()}${helmet.script.toString()}`
     : '';
 
   return { html, head };
