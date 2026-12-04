@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   Package,
   Layers,
@@ -8,6 +9,10 @@ import {
   ShieldAlert,
   ArrowRight,
   Sliders,
+  ShoppingBag,
+  Clock,
+  Users,
+  BarChart3,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -18,12 +23,29 @@ import {
   useStoreSettings,
   useCustomizationTemplates,
 } from '@/hooks/useCatalog';
+import { orderService } from '@/services/orderService';
+import { formatPrice } from '@/lib/utils';
 
 export const AdminDashboard: React.FC = () => {
   const { data: categories = [] } = useCategories(true);
   const { data: products = [] } = useProducts({}, true);
   const { data: templates = [] } = useCustomizationTemplates();
   const { data: settings } = useStoreSettings();
+  const { data: orders = [] } = useQuery({
+    queryKey: ['admin-orders'],
+    queryFn: () => orderService.getAllOrders(),
+  });
+  const { data: customers = [] } = useQuery({
+    queryKey: ['admin-customers'],
+    queryFn: () => orderService.getCustomerSummaries(),
+  });
+
+  const pendingPaymentsCount = orders.filter(
+    (o) => o.payment_status === 'pending_verification'
+  ).length;
+  const verifiedRevenue = orders
+    .filter((o) => o.payment_status === 'verified_paid')
+    .reduce((sum, o) => sum + o.total_amount, 0);
 
   const activeCategories = categories.filter((c) => c.is_active);
   const activeProducts = products.filter((p) => p.is_active);
@@ -66,19 +88,104 @@ export const AdminDashboard: React.FC = () => {
               Manage Products
             </Button>
           </Link>
-          <Link to="/admin/settings">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-white/50 text-white hover:bg-white/10 font-semibold"
-            >
-              Payment Settings
-            </Button>
-          </Link>
         </div>
       </div>
 
       {/* Live Operational Metrics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Link to="/admin/orders" className="block">
+          <Card boutiqueHover className="p-5 border-flamingo-100 space-y-2 h-full">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-boutique-muted uppercase tracking-wider">
+                Total Orders
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-flamingo-50 flex items-center justify-center text-rose-accent">
+                <ShoppingBag className="h-4 w-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-3xl font-bold text-boutique-text">
+                {orders.length}
+              </span>
+              <span className="text-xs text-boutique-muted">placed</span>
+            </div>
+            <p className="text-[11px] text-boutique-muted">
+              View &amp; manage order fulfillment
+            </p>
+          </Card>
+        </Link>
+
+        <Link to="/admin/payments" className="block">
+          <Card boutiqueHover className="p-5 border-flamingo-100 space-y-2 h-full">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-boutique-muted uppercase tracking-wider">
+                Pending Payments
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-amber-50 flex items-center justify-center text-amber-700">
+                <Clock className="h-4 w-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-3xl font-bold text-rose-accent">
+                {pendingPaymentsCount}
+              </span>
+              <Badge
+                variant={pendingPaymentsCount > 0 ? 'gold' : 'success'}
+                className="text-[10px] py-0"
+              >
+                {pendingPaymentsCount > 0 ? 'Needs Review' : 'All Clear'}
+              </Badge>
+            </div>
+            <p className="text-[11px] text-boutique-muted">
+              Manual UPI / Bank / WA queue
+            </p>
+          </Card>
+        </Link>
+
+        <Link to="/admin/customers" className="block">
+          <Card boutiqueHover className="p-5 border-flamingo-100 space-y-2 h-full">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-boutique-muted uppercase tracking-wider">
+                Customers
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-flamingo-50 flex items-center justify-center text-rose-accent">
+                <Users className="h-4 w-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-3xl font-bold text-boutique-text">
+                {customers.length}
+              </span>
+              <span className="text-xs text-boutique-muted">active</span>
+            </div>
+            <p className="text-[11px] text-boutique-muted">
+              Registered &amp; guest shoppers
+            </p>
+          </Card>
+        </Link>
+
+        <Link to="/admin/reports" className="block">
+          <Card boutiqueHover className="p-5 border-flamingo-100 space-y-2 h-full">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-boutique-muted uppercase tracking-wider">
+                Verified Revenue
+              </span>
+              <div className="h-8 w-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700">
+                <BarChart3 className="h-4 w-4" />
+              </div>
+            </div>
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-2xl font-bold text-emerald-700">
+                {formatPrice(verifiedRevenue)}
+              </span>
+            </div>
+            <p className="text-[11px] text-boutique-muted">
+              From admin-confirmed payments
+            </p>
+          </Card>
+        </Link>
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-5 border-flamingo-100 space-y-2">
           <div className="flex items-center justify-between">

@@ -109,7 +109,7 @@ export const AdminLoginPage: React.FC = () => {
                 type="email"
                 placeholder="admin@unotodo.com"
                 {...register('email')}
-                error={errors.email?.message}
+                error={errors.email?.message}                                                                                                                   
               />
             </div>
 
