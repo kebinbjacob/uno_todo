@@ -14,6 +14,7 @@ import { Card } from '@/components/ui/card';
 import { ProductCard } from '@/components/store/ProductCard';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
 import { usePageSeo } from '@/hooks/usePageSeo';
+import { SeoHead } from '@/components/seo/SeoHead';
 import type { CatalogSortOption } from '@/types/catalog';
 
 export const CatalogPage: React.FC = () => {
@@ -96,6 +97,18 @@ export const CatalogPage: React.FC = () => {
 
   return (
     <div className="container mx-auto px-4 py-8 sm:py-12 space-y-8">
+      <SeoHead
+        title={
+          activeCategory
+            ? `${activeCategory.name} | UNO TODO`
+            : 'Shop All Boutique Creations | UNO TODO'
+        }
+        description={
+          activeCategory?.description ||
+          'Explore personalized fashion, custom portraits, artisanal fragrances, crafts, and curated hampers at UNO TODO.'
+        }
+        path={activeCategory ? `/category/${activeCategory.slug}` : '/shop'}
+      />
       {/* Active Promotional Banner */}
       {topBanner && (
         <div className="rounded-3xl gradient-flamingo p-6 sm:p-8 text-white shadow-boutique flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

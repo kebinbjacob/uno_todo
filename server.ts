@@ -13,7 +13,16 @@ async function createServer() {
 
   let vite: ViteDevServer | undefined;
   let templateHtml = '';
-  let renderFn: (url: string, dehydratedState?: unknown) => Promise<{ html: string }> | { html: string };
+  let renderFn: (url: string, dehydratedState?: unknown) => Promise<{ html: string; head?: string }> | { html: string; head?: string };
+
+  app.use((req: Request, res: Response, next) => {
+    const host = req.headers.host || '';
+    if (host.startsWith('www.')) {
+      const targetHost = host.replace(/^www\./i, '');
+      return res.redirect(301, `https://${targetHost}${req.originalUrl}`);
+    }
+    next();
+  });
 
   if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
@@ -41,9 +50,10 @@ async function createServer() {
         renderFn = mod.render;
       }
 
-      const { html: appHtml } = await renderFn(url);
+      const { html: appHtml, head = '' } = await renderFn(url);
 
       const finalHtml = template
+        .replace('<!--app-head-->', head)
         .replace('<!--app-html-->', appHtml)
         .replace('<!--app-state-->', '');
 

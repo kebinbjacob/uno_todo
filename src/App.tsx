@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider, HydrationBoundary, type DehydratedState } from '@tanstack/react-query';
 import { AppRoutes } from '@/routes/AppRoutes';
 
@@ -19,12 +20,15 @@ const defaultQueryClient = createAppQueryClient();
 export const AppShell: React.FC<{
   queryClient?: QueryClient;
   dehydratedState?: DehydratedState;
-}> = ({ queryClient = defaultQueryClient, dehydratedState }) => (
-  <QueryClientProvider client={queryClient}>
-    <HydrationBoundary state={dehydratedState}>
-      <AppRoutes />
-    </HydrationBoundary>
-  </QueryClientProvider>
+  helmetContext?: Record<string, unknown>;
+}> = ({ queryClient = defaultQueryClient, dehydratedState, helmetContext }) => (
+  <HelmetProvider context={helmetContext}>
+    <QueryClientProvider client={queryClient}>
+      <HydrationBoundary state={dehydratedState}>
+        <AppRoutes />
+      </HydrationBoundary>
+    </QueryClientProvider>
+  </HelmetProvider>
 );
 
 export const App: React.FC<{ dehydratedState?: DehydratedState }> = ({ dehydratedState }) => {

@@ -22,6 +22,7 @@ import { ProductCard } from '@/components/store/ProductCard';
 import { HamperPreviewWidget } from '@/components/store/HamperPreviewWidget';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
 import { usePageSeo } from '@/hooks/usePageSeo';
+import { SeoHead } from '@/components/seo/SeoHead';
 
 const CATEGORY_PILLARS = [
   {
@@ -78,6 +79,11 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-16 sm:space-y-24 pb-24 overflow-hidden">
+      <SeoHead
+        title="UNO TODO | Handcrafted Gifts, Custom Portraits & Boutique Hampers"
+        description="Gifts that feel made for them—not pulled off a shelf. Shop custom portraits, embroidered apparel, wax-sealed hampers, attars, perfumes, and soy candles."
+        path="/"
+      />
       {/* 1. Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-flamingo-50/70 via-white to-white pt-10 pb-16 sm:pt-16 sm:pb-24">
         <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-r from-flamingo-200/30 to-rose-200/20 rounded-full blur-3xl -z-10 pointer-events-none" />
