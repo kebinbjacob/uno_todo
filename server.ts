@@ -38,6 +38,94 @@ async function createServer() {
     renderFn = serverEntry.render;
   }
 
+  app.get('/robots.txt', (_req: Request, res: Response) => {
+    const robots = [
+      'User-agent: *',
+      'Allow: /',
+      '',
+      'User-agent: GPTBot',
+      'Allow: /',
+      '',
+      'User-agent: ClaudeBot',
+      'Allow: /',
+      '',
+      'User-agent: PerplexityBot',
+      'Allow: /',
+      '',
+      'User-agent: OAI-SearchBot',
+      'Allow: /',
+      '',
+      'User-agent: Google-Extended',
+      'Allow: /',
+      '',
+      'Sitemap: https://unotodo.in/sitemap.xml',
+    ].join('\n');
+    res.status(200).type('text/plain').send(robots);
+  });
+
+  app.get('/sitemap.xml', async (_req: Request, res: Response) => {
+    const baseUrl = 'https://unotodo.in';
+    const staticRoutes = ['/', '/shop', '/categories', '/about', '/hamper-builder', '/contact', '/track-order'];
+    const dynamicUrls: Array<{ loc: string; lastmod?: string }> = [];
+
+    const supabaseUrl = process.env.VITE_SUPABASE_URL;
+    const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY;
+
+    if (supabaseUrl && supabaseKey) {
+      try {
+        const { createClient } = await import('@supabase/supabase-js');
+        const supabase = createClient(supabaseUrl, supabaseKey);
+
+        const [{ data: categories }, { data: products }] = await Promise.all([
+          supabase.from('categories').select('slug, updated_at').eq('is_active', true),
+          supabase.from('products').select('slug, updated_at').eq('is_active', true),
+        ]);
+
+        if (categories) {
+          for (const cat of categories) {
+            if (cat.slug) {
+              dynamicUrls.push({
+                loc: `${baseUrl}/category/${cat.slug}`,
+                lastmod: cat.updated_at ? new Date(cat.updated_at).toISOString().split('T')[0] : undefined,
+              });
+            }
+          }
+        }
+
+        if (products) {
+          for (const prod of products) {
+            if (prod.slug) {
+              dynamicUrls.push({
+                loc: `${baseUrl}/product/${prod.slug}`,
+                lastmod: prod.updated_at ? new Date(prod.updated_at).toISOString().split('T')[0] : undefined,
+              });
+            }
+          }
+        }
+      } catch (err) {
+        console.error('[Sitemap] Failed to fetch dynamic routes from Supabase:', err);
+      }
+    }
+
+    const allEntries = [
+      ...staticRoutes.map((route) => ({ loc: `${baseUrl}${route}` })),
+      ...dynamicUrls,
+    ];
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${allEntries
+  .map(
+    (entry) => `  <url>
+    <loc>${entry.loc}</loc>${entry.lastmod ? `\n    <lastmod>${entry.lastmod}</lastmod>` : ''}
+  </url>`
+  )
+  .join('\n')}
+</urlset>`;
+
+    res.status(200).type('application/xml').send(xml);
+  });
+
   app.use('*', async (req: Request, res: Response) => {
     const url = req.originalUrl;
 
