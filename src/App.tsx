@@ -1,24 +1,37 @@
 import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, HydrationBoundary, type DehydratedState } from '@tanstack/react-query';
 import { AppRoutes } from '@/routes/AppRoutes';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5, // 5 minutes
-      refetchOnWindowFocus: false,
+export function createAppQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60 * 5, // 5 minutes
+        refetchOnWindowFocus: false,
+      },
     },
-  },
-});
+  });
+}
 
-export const App: React.FC = () => {
+const defaultQueryClient = createAppQueryClient();
+
+export const AppShell: React.FC<{
+  queryClient?: QueryClient;
+  dehydratedState?: DehydratedState;
+}> = ({ queryClient = defaultQueryClient, dehydratedState }) => (
+  <QueryClientProvider client={queryClient}>
+    <HydrationBoundary state={dehydratedState}>
+      <AppRoutes />
+    </HydrationBoundary>
+  </QueryClientProvider>
+);
+
+export const App: React.FC<{ dehydratedState?: DehydratedState }> = ({ dehydratedState }) => {
   return (
-    <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </QueryClientProvider>
+    <BrowserRouter>
+      <AppShell dehydratedState={dehydratedState} />
+    </BrowserRouter>
   );
 };
 
