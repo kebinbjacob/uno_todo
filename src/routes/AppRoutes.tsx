@@ -13,6 +13,7 @@ import { CustomerAuthPage } from '@/pages/store/CustomerAuthPage';
 import { CustomerAccountPage } from '@/pages/store/CustomerAccountPage';
 import { OrderTrackingPage } from '@/pages/store/OrderTrackingPage';
 import { ContactSupportPage } from '@/pages/store/ContactSupportPage';
+import { AboutPage } from '@/pages/store/AboutPage';
 import { AdminDashboard } from '@/pages/AdminDashboard';
 import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminCategoriesPage } from '@/pages/admin/AdminCategoriesPage';
@@ -45,6 +46,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="account" element={<CustomerAccountPage />} />
         <Route path="track-order" element={<OrderTrackingPage />} />
         <Route path="contact" element={<ContactSupportPage />} />
+        <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 

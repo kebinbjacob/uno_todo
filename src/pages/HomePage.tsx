@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { BRAND_IDENTITY } from '@/types/brand';
 import { ProductCard } from '@/components/store/ProductCard';
 import { HamperPreviewWidget } from '@/components/store/HamperPreviewWidget';
+import { FaqSection } from '@/components/store/FaqSection';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
 import { usePageSeo } from '@/hooks/usePageSeo';
 import { SeoHead } from '@/components/seo/SeoHead';
@@ -437,6 +438,9 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
       </section>
+
+      {/* FAQ Section */}
+      <FaqSection />
     </div>
   );
 };
