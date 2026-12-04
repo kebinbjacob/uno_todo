@@ -199,7 +199,7 @@ export const ProductDetailPage: React.FC = () => {
     <div className="container mx-auto px-4 py-8 sm:py-12 space-y-16">
       <SeoHead
         title={`${product.name} | UNO TODO`}
-        description={product.short_description || product.description || `Shop ${product.name} handcrafted at UNO TODO.`}
+        description={product.description || `Shop ${product.name} handcrafted at UNO TODO.`}
         path={`/product/${product.slug}`}
       />
       <JsonLd
@@ -207,7 +207,7 @@ export const ProductDetailPage: React.FC = () => {
           '@context': 'https://schema.org',
           '@type': 'Product',
           name: product.name,
-          description: product.short_description || product.description || product.name,
+          description: product.description || product.name,
           image: images,
           brand: {
             '@type': 'Brand',
