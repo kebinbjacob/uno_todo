@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { ProductCard } from '@/components/store/ProductCard';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import type { CatalogSortOption } from '@/types/catalog';
 
 export const CatalogPage: React.FC = () => {
@@ -50,6 +51,16 @@ export const CatalogPage: React.FC = () => {
     () => categories.find((c) => c.slug === activeCategorySlug),
     [categories, activeCategorySlug]
   );
+
+  usePageSeo({
+    title: activeCategory
+      ? `${activeCategory.name} | UNO TODO`
+      : 'Shop All Boutique Creations | UNO TODO',
+    description:
+      activeCategory?.description ||
+      'Explore personalized fashion, custom portraits, artisanal fragrances, crafts, and curated hampers at UNO TODO.',
+    canonicalPath: activeCategory ? `/category/${activeCategory.slug}` : '/shop',
+  });
 
   const handleCategoryChange = (nextSlug: string) => {
     const queryStr = searchInput.trim() ? `?q=${encodeURIComponent(searchInput.trim())}` : '';

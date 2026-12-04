@@ -17,6 +17,7 @@ import { Card } from '@/components/ui/card';
 import { ProductCard } from '@/components/store/ProductCard';
 import { PersonalizationStudio } from '@/features/personalization/PersonalizationStudio';
 import { useProductBySlug, useProducts } from '@/hooks/useCatalog';
+import { usePageSeo } from '@/hooks/usePageSeo';
 import { useCartStore } from '@/stores/cartStore';
 import { useUIStore } from '@/stores/uiStore';
 import { useToast } from '@/components/ui/use-toast';
@@ -31,6 +32,14 @@ export const ProductDetailPage: React.FC = () => {
     { categorySlug: product?.category_slug },
     false
   );
+
+  usePageSeo({
+    title: product ? `${product.name} | UNO TODO` : 'Product Details | UNO TODO',
+    description:
+      product?.description ||
+      'Handcrafted personalized gifts, custom portraits, and boutique creations from UNO TODO.',
+    canonicalPath: product ? `/product/${product.slug}` : undefined,
+  });
 
   const addItem = useCartStore((s) => s.addItem);
   const setIsCartOpen = useUIStore((s) => s.setIsCartOpen);

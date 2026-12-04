@@ -21,6 +21,7 @@ import { BRAND_IDENTITY } from '@/types/brand';
 import { ProductCard } from '@/components/store/ProductCard';
 import { HamperPreviewWidget } from '@/components/store/HamperPreviewWidget';
 import { useCategories, useProducts, useBanners } from '@/hooks/useCatalog';
+import { usePageSeo } from '@/hooks/usePageSeo';
 
 const CATEGORY_PILLARS = [
   {
@@ -62,6 +63,12 @@ const CATEGORY_PILLARS = [
 ];
 
 export const HomePage: React.FC = () => {
+  usePageSeo({
+    title: 'UNO TODO | Handcrafted Gifts, Custom Portraits & Boutique Hampers',
+    description:
+      'Gifts that feel made for them—not pulled off a shelf. Shop custom portraits, embroidered apparel, wax-sealed hampers, attars, perfumes, and soy candles.',
+    canonicalPath: '/',
+  });
   const { data: categories = [] } = useCategories(false);
   const { data: allProducts = [] } = useProducts({ sort: 'featured' }, false);
   const { data: banners = [] } = useBanners(false);
