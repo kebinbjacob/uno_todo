@@ -134,7 +134,7 @@ export const AdminLoginPage: React.FC = () => {
               className="w-full gap-2"
             >
               <Lock className="h-4 w-4" />
-              {isLoading ? 'Verifying...' : 'Sign In with Supabase Auth'}
+              {isLoading ? 'Verifying...' : 'Sign In'}
             </Button>
           </form>
 
