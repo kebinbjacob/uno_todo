@@ -284,7 +284,7 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Categories Horizontal Ribbon */}
-      <nav className="border-t border-flamingo-100 bg-white hidden lg:block">
+      {/* <nav className="border-t border-flamingo-100 bg-white hidden lg:block">
         <div className="container mx-auto px-4">
           <ul className="flex items-center justify-between overflow-x-auto py-2 text-xs font-medium text-boutique-muted no-scrollbar gap-6">
             {categories.slice(0, 8).map((cat) => (
@@ -307,7 +307,7 @@ export const Navbar: React.FC = () => {
             </li>
           </ul>
         </div>
-      </nav>
+      </nav> */}
     </header>
   );
 };
