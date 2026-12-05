@@ -6,14 +6,16 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
 
 const ALLOWED_PAYMENT_METHODS = new Set(['cod', 'manual_upi', 'bank_transfer', 'whatsapp']);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   try {
@@ -101,19 +103,22 @@ Deno.serve(async (req) => {
     }
 
     const orderItemsPayload = (pricing.validatedItems || []).map(
-      (vi: { productId: string; quantity: number; unitBasePrice: number; unitCustomizationFee: number; lineTotal: number }, idx: number) => {
+      (vi: Record<string, unknown>, idx: number) => {
         const reqItem = body.items[idx] || {};
+        const isCustomHamper = vi.type === 'custom_hamper';
         return {
           order_id: order.id,
-          product_id: vi.productId,
-          product_name: String(reqItem.name || 'UNO TODO Creation'),
+          product_id: isCustomHamper
+            ? String(reqItem.productId || vi.boxId || 'custom-hamper')
+            : String(vi.productId || reqItem.productId || ''),
+          product_name: String(reqItem.name || (isCustomHamper ? 'Custom Hamper' : 'UNO TODO Creation')),
           product_slug: reqItem.slug || null,
           image_url: reqItem.imageUrl || null,
           variant_label: reqItem.selectedVariant || null,
-          quantity: vi.quantity,
-          unit_price: vi.unitBasePrice + vi.unitCustomizationFee,
-          line_total: vi.lineTotal,
-          is_hamper: Boolean(reqItem.isHamper),
+          quantity: Number(vi.quantity || 1),
+          unit_price: Number(vi.unitBasePrice || 0) + Number(vi.unitCustomizationFee || 0),
+          line_total: Number(vi.lineTotal || 0),
+          is_hamper: isCustomHamper,
           customization: reqItem.customization || null,
         };
       }

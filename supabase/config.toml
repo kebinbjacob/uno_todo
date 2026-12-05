@@ -1,0 +1,10 @@
+project_id = "pwuxtnckfetilyotteqt"
+
+[functions.create-order]
+verify_jwt = false
+
+[functions.validate-pricing]
+verify_jwt = false
+
+[functions.signed-upload-url]
+verify_jwt = false

@@ -137,6 +137,7 @@ export const CheckoutPage: React.FC = () => {
           quantity: item.quantity,
           unitPrice: item.price,
           isHamper: item.isHamper,
+          hamperConfig: item.hamperConfig,
           customization: item.customization as Record<string, unknown> | undefined,
         })),
       });

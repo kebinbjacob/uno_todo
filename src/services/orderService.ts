@@ -193,6 +193,43 @@ export const orderService = {
       return created;
     }
 
+    const serverItems = input.items.map((item) => {
+      if (item.isHamper && item.hamperConfig) {
+        return {
+          type: 'custom_hamper',
+          boxId: item.hamperConfig.boxId,
+          fillerItems: item.hamperConfig.fillerItems,
+          addonIds: item.hamperConfig.addonIds,
+          quantity: item.quantity,
+          productId: item.productId,
+          name: item.name,
+          slug: item.slug,
+          imageUrl: item.imageUrl,
+          selectedVariant: item.selectedVariant,
+          isHamper: true,
+          customization: item.customization,
+        };
+      }
+
+      const fields = item.customization?.fields;
+      return {
+        type: 'product',
+        productId: item.productId,
+        quantity: item.quantity,
+        variantId: item.variantId,
+        customizationValues:
+          fields && typeof fields === 'object' && !Array.isArray(fields)
+            ? fields
+            : undefined,
+        name: item.name,
+        slug: item.slug,
+        imageUrl: item.imageUrl,
+        selectedVariant: item.selectedVariant,
+        isHamper: false,
+        customization: item.customization,
+      };
+    });
+
     const { data, error } = await supabase.functions.invoke('create-order', {
       body: {
         customerName: input.shippingAddress.fullName,
@@ -203,12 +240,26 @@ export const orderService = {
         paymentReference: input.paymentReference,
         paymentProofPath: input.paymentProofPath,
         discountCode: input.discountCode,
-        items: input.items,
+        items: serverItems,
       },
     });
 
-    if (error || !data?.order) {
-      throw new Error(error?.message || data?.error || 'Unable to place order.');
+    if (error) {
+      let serverError = '';
+      try {
+        const context = (error as unknown as { context?: Response }).context;
+        if (context) {
+          const body = await context.clone().json();
+          serverError = typeof body?.error === 'string' ? body.error : '';
+        }
+      } catch {
+        // Fall through to the function error message.
+      }
+      throw new Error(serverError || error.message || 'Unable to place order.');
+    }
+
+    if (!data?.order) {
+      throw new Error(data?.error || 'Unable to place order.');
     }
 
     return data.order as OrderRecord;

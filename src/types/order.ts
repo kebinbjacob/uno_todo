@@ -1,4 +1,5 @@
 import type { PaymentMethodType } from '@/types/brand';
+import type { CartHamperConfig } from '@/types/hamper';
 
 export type PaymentStatus =
   | 'pending_verification'
@@ -37,6 +38,7 @@ export interface OrderItemRecord {
   line_total: number;
   is_hamper?: boolean;
   customization?: Record<string, unknown> | null;
+  hamper_config?: CartHamperConfig | null;
 }
 
 export interface OrderRecord {
@@ -80,6 +82,7 @@ export interface CreateOrderInput {
     quantity: number;
     unitPrice: number;
     isHamper?: boolean;
+    hamperConfig?: CartHamperConfig;
     customization?: Record<string, unknown>;
   }>;
 }
