@@ -272,13 +272,15 @@ export const orderService = {
 
     const { data, error } = await supabase
       .from('orders')
-      .select('*')
+      .select('*, items:order_items(*)')
       .order('created_at', { ascending: false });
 
     if (error) throw new Error(error.message);
     return (data || []).map((row) => ({
       ...(row as unknown as OrderRecord),
-      items: [],
+      items: Array.isArray((row as { items?: unknown }).items)
+        ? ((row as unknown as { items: OrderRecord['items'] }).items)
+        : [],
     }));
   },
 
@@ -289,14 +291,16 @@ export const orderService = {
 
     const { data, error } = await supabase
       .from('orders')
-      .select('*')
+      .select('*, items:order_items(*)')
       .eq('customer_id', customerId)
       .order('created_at', { ascending: false });
 
     if (error) throw new Error(error.message);
     return (data || []).map((row) => ({
       ...(row as unknown as OrderRecord),
-      items: [],
+      items: Array.isArray((row as { items?: unknown }).items)
+        ? ((row as unknown as { items: OrderRecord['items'] }).items)
+        : [],
     }));
   },
 
