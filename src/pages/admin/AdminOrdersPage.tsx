@@ -300,6 +300,7 @@ export const AdminOrdersPage: React.FC = () => {
                                 boxPrice?: number;
                                 fillerItems?: Array<{
                                   productId?: string;
+                                  name?: string;
                                   productName?: string;
                                   variantLabel?: string;
                                   quantity?: number;
@@ -341,7 +342,7 @@ export const AdminOrdersPage: React.FC = () => {
                                         {hamperCfg.fillerItems.map((filler, idx) => (
                                           <li key={`${filler.productId || idx}-${idx}`} className="text-boutique-muted">
                                             <span className="font-medium text-boutique-text">
-                                              {filler.quantity || 1} × {filler.productName || 'Item'}
+                                              {filler.quantity || 1} × {filler.name || filler.productName || 'Item'}
                                             </span>
                                             {filler.variantLabel ? ` (${filler.variantLabel})` : ''}
                                             {typeof filler.unitPrice === 'number'
