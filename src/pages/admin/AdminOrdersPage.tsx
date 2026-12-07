@@ -28,6 +28,8 @@ export const AdminOrdersPage: React.FC = () => {
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['admin-orders'],
     queryFn: () => orderService.getAllOrders(),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
   });
 
   const filtered = orders.filter((o) => {
