@@ -292,9 +292,9 @@ export const AdminOrdersPage: React.FC = () => {
                           Qty: {item.quantity} × {formatPrice(item.unit_price)}
                         </p>
 
-                        {item.customization && Object.keys(item.customization).length > 0 && (() => {
-                          const custom = item.customization as Record<string, unknown>;
-                          const hamperCfg = custom.hamperConfig as
+                        {(() => {
+                          const custom = (item.customization ?? {}) as Record<string, unknown>;
+                          const hamperCfg = (item.hamper_config ?? custom.hamperConfig) as
                             | {
                                 boxName?: string;
                                 boxPrice?: number;
@@ -311,6 +311,8 @@ export const AdminOrdersPage: React.FC = () => {
                                 greetingNote?: string;
                               }
                             | undefined;
+
+                          if (!hamperCfg && Object.keys(custom).length === 0) return null;
 
                           if (hamperCfg) {
                             return (
