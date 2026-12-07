@@ -292,17 +292,105 @@ export const AdminOrdersPage: React.FC = () => {
                           Qty: {item.quantity} × {formatPrice(item.unit_price)}
                         </p>
 
-                        {item.customization && Object.keys(item.customization).length > 0 && (
-                          <div className="mt-1.5 p-2 rounded-lg bg-flamingo-50/60 border border-flamingo-100 text-[11px] text-boutique-muted space-y-0.5">
-                            <p className="font-semibold text-rose-accent">Customization:</p>
-                            {Object.entries(item.customization).map(([key, val]) => (
-                              <p key={key}>
-                                <span className="capitalize">{key.replace(/_/g, ' ')}:</span>{' '}
-                                <span className="text-boutique-text font-medium">{String(val)}</span>
-                              </p>
-                            ))}
-                          </div>
-                        )}
+                        {item.customization && Object.keys(item.customization).length > 0 && (() => {
+                          const custom = item.customization as Record<string, unknown>;
+                          const hamperCfg = custom.hamperConfig as
+                            | {
+                                boxName?: string;
+                                boxPrice?: number;
+                                fillerItems?: Array<{
+                                  productId?: string;
+                                  productName?: string;
+                                  variantLabel?: string;
+                                  quantity?: number;
+                                  unitPrice?: number;
+                                  customization?: Record<string, unknown>;
+                                }>;
+                                addonNames?: string[];
+                                addonsPrice?: number;
+                                greetingNote?: string;
+                              }
+                            | undefined;
+
+                          if (hamperCfg) {
+                            return (
+                              <div className="mt-2 p-3 rounded-xl bg-flamingo-50/70 border border-flamingo-200 text-[11px] space-y-2">
+                                <p className="font-bold text-rose-accent flex items-center gap-1.5">
+                                  <Gift className="h-3.5 w-3.5" />
+                                  Custom Hamper Breakdown
+                                </p>
+
+                                {hamperCfg.boxName && (
+                                  <p className="text-boutique-text">
+                                    <span className="font-semibold">Box:</span> {hamperCfg.boxName}
+                                    {typeof hamperCfg.boxPrice === 'number'
+                                      ? ` (${formatPrice(hamperCfg.boxPrice)})`
+                                      : ''}
+                                  </p>
+                                )}
+
+                                {Array.isArray(hamperCfg.fillerItems) &&
+                                  hamperCfg.fillerItems.length > 0 && (
+                                    <div className="space-y-1">
+                                      <p className="font-semibold text-boutique-text">
+                                        Packed Products ({hamperCfg.fillerItems.length}):
+                                      </p>
+                                      <ul className="space-y-1 pl-2 border-l-2 border-flamingo-300">
+                                        {hamperCfg.fillerItems.map((filler, idx) => (
+                                          <li key={`${filler.productId || idx}-${idx}`} className="text-boutique-muted">
+                                            <span className="font-medium text-boutique-text">
+                                              {filler.quantity || 1} × {filler.productName || 'Item'}
+                                            </span>
+                                            {filler.variantLabel ? ` (${filler.variantLabel})` : ''}
+                                            {typeof filler.unitPrice === 'number'
+                                              ? ` — ${formatPrice(filler.unitPrice)}`
+                                              : ''}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+
+                                {Array.isArray(hamperCfg.addonNames) &&
+                                  hamperCfg.addonNames.length > 0 && (
+                                    <p className="text-boutique-muted">
+                                      <span className="font-semibold text-boutique-text">Add-ons:</span>{' '}
+                                      {hamperCfg.addonNames.join(', ')}
+                                      {typeof hamperCfg.addonsPrice === 'number' && hamperCfg.addonsPrice > 0
+                                        ? ` (+${formatPrice(hamperCfg.addonsPrice)})`
+                                        : ''}
+                                    </p>
+                                  )}
+
+                                {hamperCfg.greetingNote && (
+                                  <p className="text-boutique-muted italic">
+                                    <span className="font-semibold not-italic text-boutique-text">
+                                      Greeting Note:
+                                    </span>{' '}
+                                    &quot;{hamperCfg.greetingNote}&quot;
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          }
+
+                          return (
+                            <div className="mt-1.5 p-2 rounded-lg bg-flamingo-50/60 border border-flamingo-100 text-[11px] text-boutique-muted space-y-0.5">
+                              <p className="font-semibold text-rose-accent">Customization:</p>
+                              {Object.entries(custom).map(([key, val]) => {
+                                if (val === null || val === undefined || val === '') return null;
+                                const formatted =
+                                  typeof val === 'object' ? JSON.stringify(val) : String(val);
+                                return (
+                                  <p key={key}>
+                                    <span className="capitalize">{key.replace(/_/g, ' ')}:</span>{' '}
+                                    <span className="text-boutique-text font-medium">{formatted}</span>
+                                  </p>
+                                );
+                              })}
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   ))}
