@@ -207,7 +207,10 @@ export const orderService = {
           imageUrl: item.imageUrl,
           selectedVariant: item.selectedVariant,
           isHamper: true,
-          customization: item.customization,
+          customization: {
+            ...(item.customization ?? {}),
+            hamperConfig: item.hamperConfig,
+          },
         };
       }
 
