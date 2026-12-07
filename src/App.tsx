@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { QueryClient, QueryClientProvider, HydrationBoundary, type DehydratedState } from '@tanstack/react-query';
+import { Analytics } from '@vercel/analytics/react';
 import { AppRoutes } from '@/routes/AppRoutes';
 
 export function createAppQueryClient() {
@@ -26,6 +27,7 @@ export const AppShell: React.FC<{
     <QueryClientProvider client={queryClient}>
       <HydrationBoundary state={dehydratedState}>
         <AppRoutes />
+        <Analytics />
       </HydrationBoundary>
     </QueryClientProvider>
   </HelmetProvider>
