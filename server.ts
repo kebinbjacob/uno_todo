@@ -3,6 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import express, { type Request, type Response } from 'express';
 import type { ViteDevServer } from 'vite';
+import { handleAdminCopilotChat, handleAdminCopilotConfirm } from './src/server/adminCopilot.js';
+
+try {
+  (process as unknown as { loadEnvFile?: () => void }).loadEnvFile?.();
+} catch {
+  // .env not present or already loaded by host
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProduction = process.env.NODE_ENV === 'production';
@@ -10,6 +17,9 @@ const port = Number(process.env.PORT) || 5175;
 
 async function createServer() {
   const app = express();
+  app.use(express.json());
+  app.post('/api/admin/copilot/chat', handleAdminCopilotChat);
+  app.post('/api/admin/copilot/confirm', handleAdminCopilotConfirm);
 
   let vite: ViteDevServer | undefined;
   let templateHtml = '';

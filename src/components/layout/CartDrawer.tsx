@@ -32,7 +32,8 @@ export const CartDrawer: React.FC = () => {
   const navigate = useNavigate();
   const { isCartOpen, setIsCartOpen } = useUIStore();
   const { items, updateQuantity, removeItem, getSubtotal, getTotalItems } =
-    useCartStore();
+  
+  useCartStore();
   const { data: settings } = useStoreSettings();
   const { data: allAddons = [] } = useHamperAddons(true);
 

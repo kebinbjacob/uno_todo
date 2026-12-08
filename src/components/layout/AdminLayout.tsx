@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,17 +18,31 @@ import {
   Moon,
   Sun,
   MessageSquare,
+  Sparkles,
 } from 'lucide-react';
 import { BRAND_IDENTITY } from '@/types/brand';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/toaster';
 import { useAuthStore } from '@/stores/authStore';
+import { AdminCopilotDrawer } from '@/components/admin/AdminCopilotDrawer';
 
 export const AdminLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCopilotOpen, setIsCopilotOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCopilotOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return window.localStorage.getItem('uno_todo_admin_dark_mode') === 'true';
@@ -231,6 +245,19 @@ export const AdminLayout: React.FC = () => {
         </main>
         <Toaster />
       </div>
+
+      {/* Floating AI Copilot Trigger */}
+      <button
+        type="button"
+        onClick={() => setIsCopilotOpen(true)}
+        className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-rose-accent text-white shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all text-xs font-semibold"
+        title="Open AI Copilot (Ctrl+K)"
+      >
+        <Sparkles className="h-4 w-4" />
+        <span>AI Copilot</span>
+      </button>
+
+      <AdminCopilotDrawer open={isCopilotOpen} onClose={() => setIsCopilotOpen(false)} />
     </div>
   );
 };
